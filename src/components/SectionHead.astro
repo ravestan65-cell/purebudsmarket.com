@@ -1,0 +1,107 @@
+---
+/**
+ * Section header — a small-caps eyebrow, a bold sans title, an optional one-line
+ * sub, and an optional right-aligned underlined CTA. No rule underneath:
+ * sections are separated by space, not lines.
+ *
+ * `align="row"` keeps the CTA on the title baseline; `align="stack"` drops
+ * everything into one left column.
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  eyebrow?: string;
+  title: string;
+  sub?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+  align?: 'row' | 'stack';
+  light?: boolean;
+  tone?: 'leaf' | 'sun' | 'grape';
+  /** Optional mono count printed after the title, e.g. "48". */
+  count?: string | number;
+}
+
+const {
+  eyebrow, title, sub, ctaLabel, ctaHref, align = 'row', light = false, tone = 'leaf', count,
+} = Astro.props;
+
+const toneClass = light
+  ? 'eyebrow-light'
+  : tone === 'sun' ? 'eyebrow-accent' : tone === 'grape' ? 'eyebrow-grape' : '';
+---
+
+<div class:list={['shead', align === 'stack' && 'shead-stack', light && 'shead-light']}>
+  <div class="shead-main">
+    {eyebrow && <p class:list={['eyebrow', toneClass]}>{eyebrow}</p>}
+    <h2 class="shead-title">
+      {title}
+      {count !== undefined && <span class="shead-count">{count}</span>}
+    </h2>
+    {sub && <p class="shead-sub">{sub}</p>}
+  </div>
+
+  {ctaLabel && ctaHref && (
+    <a class="shead-cta" href={ctaHref}>
+      {ctaLabel}
+      <Icon name="arrowRight" size={13} stroke={2} />
+    </a>
+  )}
+</div>
+
+<style>
+  .shead {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    flex-wrap: wrap;
+    margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
+  }
+  .shead-stack { flex-direction: column; align-items: flex-start; }
+  .shead-main { min-width: 0; }
+  .shead-title {
+    display: flex;
+    align-items: baseline;
+    gap: .75rem;
+    margin-top: .625rem;
+    font-size: clamp(1.625rem, 3vw, 2.375rem);
+    font-weight: 700;
+    letter-spacing: -.03em;
+    line-height: 1.05;
+  }
+  .shead-count {
+    font-family: var(--font-sans);
+    font-size: var(--t-xs);
+    font-weight: 600;
+    letter-spacing: .02em;
+    color: var(--ink-3);
+    padding: .125rem .5rem;
+    border-radius: var(--r-full);
+    background: var(--paper-2);
+    transform: translateY(-.35em);
+  }
+  .shead-sub { color: var(--ink-3); margin-top: .5rem; max-width: 56ch; font-size: var(--t-base); }
+
+  .shead-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: .4375rem;
+    flex: none;
+    margin-bottom: .25rem;
+    padding-bottom: 2px;
+    border-bottom: 1px solid currentColor;
+    font-size: var(--t-sm);
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+    transition: gap var(--fast) var(--ease), color var(--fast) var(--ease);
+  }
+  .shead-cta:hover { gap: .625rem; color: var(--ember-600); }
+
+  .shead-light .shead-title { color: #fff; }
+  .shead-light .shead-sub { color: rgba(255, 255, 255, .65); }
+  .shead-light .shead-count { color: rgba(255, 255, 255, .7); background: rgba(255, 255, 255, .1); }
+  .shead-light .shead-cta { color: #fff; }
+  .shead-light .shead-cta:hover { color: var(--ember-200); }
+</style>

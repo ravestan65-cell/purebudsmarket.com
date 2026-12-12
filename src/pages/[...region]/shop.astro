@@ -1,0 +1,31 @@
+---
+import { getRegion, regionPaths, url } from '../../config/regions';
+import { useTranslations } from '../../i18n';
+import { categoryImage, productsFor } from '../../data/products';
+import Base from '../../layouts/Base.astro';
+import ShopLayout from '../../components/ShopLayout.astro';
+
+export function getStaticPaths() {
+  return regionPaths();
+}
+
+const region = getRegion(Astro.params.region);
+const t = useTranslations(region.lang);
+const products = productsFor(region);
+---
+
+<Base
+  region={region}
+  title={t('shop.title')}
+  description={t('shop.sub')}
+  path="shop"
+>
+  <ShopLayout
+    region={region}
+    title={t('shop.title')}
+    sub={t('shop.sub')}
+    products={products}
+    crumbs={[{ label: t('nav.shop') }]}
+    heroImage={categoryImage('seeds')}
+  />
+</Base>

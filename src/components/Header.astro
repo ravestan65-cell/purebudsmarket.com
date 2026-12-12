@@ -1,0 +1,518 @@
+---
+/**
+ * Site header — an editorial, centred masthead, on forest green.
+ *
+ * The three bars sit on one forest green ground (--ember-950/900); the
+ * lemon (--lime) is spent sparingly: the brandmark tile, the bag, the hover
+ * underline and the mega-menu icons. Layout is unchanged.
+ *
+ *   1. ribbon (34px) — Store facts centred, service links right.
+ *                      Scrolls away.
+ *   2. mast   (60px) — wordmark left, five bold caps collection links, then
+ *                      search pill, account and the split bag button
+ *                      (icon + count on forest, running total on no fill).
+ *   3. nav    (48px) — Shop all, the six licensed-menu categories, then the
+ *                      grouped shops; each opens a mega panel of thumbnailed
+ *                      subcategories with live counts.
+ *
+ * Bars 2 and 3 pin: the header is `position: sticky` with a negative `top`
+ * equal to the ribbon height, so the ribbon slides out on the first scroll.
+ * Only search, cart and the mobile drawer are hydrated.
+ */
+import type { Region } from '../config/regions';
+import { url } from '../config/regions';
+import { DICT_KEYS, dictSubset, formatLocal, useTranslations } from '../i18n';
+import { buildNav } from '../config/nav';
+import { COLLECTIONS, tx } from '../data/taxonomy';
+import { categoryImage } from '../data/products';
+import { SUPPORT_PHONE, SUPPORT_PHONE_TEL } from '../config/contact';
+import Icon from './Icon.astro';
+import SearchOverlay from './svelte/SearchOverlay.svelte';
+import CartDrawer from './svelte/CartDrawer.svelte';
+import MobileNav from './svelte/MobileNav.svelte';
+
+interface Props {
+  region: Region;
+  path?: string;
+}
+
+const { region, path = '' } = Astro.props;
+const t = useTranslations(region.lang);
+const dSearch = dictSubset(region.lang, [...DICT_KEYS.search]);
+const dCart = dictSubset(region.lang, [...DICT_KEYS.cart]);
+const dNav = dictSubset(region.lang, [
+  'nav.menu', 'nav.shopAll', 'nav.account', 'nav.wishlist', 'nav.callToOrder',
+  'region.current', 'region.change', 'common.close',
+]);
+const nav = buildNav(region, t, categoryImage);
+
+const mobileNav = nav.map((item) => ({
+  label: item.label,
+  href: item.href,
+  columns: item.columns?.map((col) => ({
+    title: col.title,
+    links: col.links.map((link) => ({ label: link.label, href: link.href })),
+  })),
+}));
+
+const regionInfo = {
+  code: region.code, prefix: region.prefix, locale: region.locale, currency: region.currency,
+  symbol: region.symbol, symbolPosition: region.symbolPosition, rate: region.rate,
+  freeShipping: region.freeShipping, shippingFee: region.shippingFee,
+  tax: region.tax, minAge: region.minAge,
+  deliveryMin: region.delivery[0], deliveryMax: region.delivery[1],
+};
+
+/* Static, not rotating — four facts that fit on one line at 1200px, and the
+   first two survive down to phones. */
+const facts = [
+  { text: t('announce.saleShort'), hot: true },
+  { text: t('announce.freeShip', { amount: formatLocal(region.freeShipping, region) }) },
+  { text: t('announce.labTested') },
+  { text: t('announce.delivery', { min: region.delivery[0], max: region.delivery[1] }) },
+];
+
+const popularSearches = ['indica', 'live resin', 'gummies', 'cartridge', 'pre-roll', 'CBD'];
+
+/* Quick links beside the wordmark — the five collections, set in bold caps. */
+const quickIds = ['best-sellers', 'new-arrivals', 'top-picks', 'deals', 'cbd'];
+const quick = quickIds
+  .map((id) => COLLECTIONS.find((c) => c.id === id))
+  .filter((c): c is NonNullable<typeof c> => Boolean(c))
+  .map((c) => ({ id: c.id, label: tx(c.name, region.lang), href: url(region, `collection/${c.id}`) }));
+
+/* The first nav item is the full-catalogue menu; it gets the block treatment. */
+const [shopItem, ...restNav] = nav;
+---
+
+<header class="hdr">
+  <!-- 1 ─────────────────────────────────────────────────────────── ribbon -->
+  <div class="ribbon">
+    <div class="wrap ribbon-inner">
+      <span class="ribbon-age hide-mobile" title={t('footer.ageWarning', { age: region.minAge })}>{region.minAge}+ only</span>
+
+      <ul class="facts" aria-label="Store facts">
+        {facts.slice(1, 3).map((f, i) => (
+          <li class:list={['fact', i > 0 && 'hide-mobile']}>{f.text}</li>
+        ))}
+      </ul>
+
+      <a class="ribbon-call" href={`tel:${SUPPORT_PHONE_TEL}`} aria-label={`Call ${SUPPORT_PHONE}`}>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <span>{SUPPORT_PHONE}</span>
+      </a>
+
+      <nav class="ribbon-links hide-mobile" aria-label={t('nav.help')}>
+        <a href={url(region, 'faq')}>{t('nav.faq')}</a>
+        <a href={url(region, 'account')}>{t('nav.trackOrderShort')}</a>
+        <a href={`tel:${SUPPORT_PHONE_TEL}`}>{SUPPORT_PHONE}</a>
+      </nav>
+    </div>
+  </div>
+
+  <!-- 2 ──────────────────────────────────────────────────────────── mast -->
+  <div class="mast">
+    <div class="wrap mast-inner">
+      <div class="only-mobile mast-burger">
+        <MobileNav client:idle region={regionInfo} dict={dNav} nav={mobileNav} path={path} />
+      </div>
+
+      <a class="brandmark mast-brand" href={region.prefix || '/'} aria-label="Pure Buds Market — home">
+        <span class="brandmark-tile"><Icon name="brand" size={20} stroke={1.5} /></span>
+        <span class="brandmark-word">
+          <span class="brandmark-name">Pure Buds <i>Market</i></span>
+        </span>
+      </a>
+
+      <nav class="quick hide-mobile" aria-label="Collections">
+        {quick.map((q) => (
+          <a class:list={['quick-link', q.id === 'deals' && 'quick-deals']} href={q.href}>{q.label}</a>
+        ))}
+      </nav>
+
+      <div class="mast-search">
+        <SearchOverlay client:idle region={regionInfo} dict={dSearch} popular={popularSearches} />
+      </div>
+
+      <div class="mast-actions">
+        <a class="act hide-mobile" href={url(region, 'account')} aria-label={t('nav.account')} title={t('nav.account')}>
+          <Icon name="user" size={19} />
+        </a>
+        <div class="act-cart">
+          <CartDrawer client:idle region={regionInfo} dict={dCart} />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 ──────────────────────────────────────────────────────────── nav -->
+  <div class="navbar hide-mobile">
+    <div class="wrap">
+      <nav class="nav" aria-label={t('nav.menu')}>
+        <ul class="nav-list">
+          {[shopItem, ...restNav].map((item, idx) => (
+            <li class:list={['nav-item', item.columns && 'has-mega']}>
+              <a class:list={['nav-link', idx === 0 && 'nav-link-all']} href={item.href}>
+                {idx === 0 ? t('nav.shopAll') : item.label}
+              </a>
+
+              {item.columns && (
+                <div class="mega">
+                  <div class="mega-panel">
+                    <div class="mega-cols" style={`--cols:${item.columns.length}`}>
+                      {item.columns.map((col) => (
+                        <div class="mega-col">
+                          <p class="mega-title">{col.title}</p>
+                          <ul>
+                            {col.links.map((link) => (
+                              <li>
+                                <a class:list={['mega-link', !link.image && !link.icon && 'mega-link-plain']} href={link.href}>
+                                  {link.image ? (
+                                    <span class="mega-thumb">
+                                      <img src={link.image} alt="" width="36" height="36" loading="lazy" decoding="async"
+                                           onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='/images/placeholder.svg'}" />
+                                    </span>
+                                  ) : link.icon && <span class="mega-ico"><Icon name={link.icon} size={15} /></span>}
+                                  <span class="mega-text">
+                                    <span class="mega-label">{link.label}</span>
+                                    {link.note && <span class="mega-note">{link.note}</span>}
+                                  </span>
+                                  {link.count != null && link.count > 0 && <span class="mega-count">{link.count.toLocaleString(region.locale)}</span>}
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+
+                    {item.promo && (
+                      <a class="mega-promo" href={item.promo.href}>
+                        {item.promo.image && (
+                          <span class="mega-promo-img">
+                            <img src={item.promo.image} alt="" loading="lazy" width="320" height="200"
+                                 onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='/images/placeholder.svg'}" />
+                          </span>
+                        )}
+                        <span class="mega-promo-body">
+                          <span class="mega-promo-k">{idx === 0 ? t('common.new') : t('nav.categories')}</span>
+                          <span class="mega-promo-title">{item.promo.title}</span>
+                          <span class="mega-promo-text">{item.promo.text}</span>
+                          <span class="link-arrow">{item.promo.cta}<Icon name="arrowRight" size={13} /></span>
+                        </span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<style>
+  .hdr {
+    --ribbon-h: 34px;
+    position: sticky;
+    top: calc(-1 * var(--ribbon-h));
+    z-index: 80;
+    background: rgba(18, 51, 31, .92);
+    color: #fff;
+    backdrop-filter: saturate(1.4) blur(14px);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    border-bottom: 1px solid rgba(199, 237, 97, .16);
+  }
+
+  /* ---- 1. ribbon ---- */
+  .ribbon {
+    height: var(--ribbon-h);
+    background: var(--ember-900);
+    color: rgba(255, 255, 255, .7);
+    font-size: var(--t-2xs);
+    font-weight: 500;
+    letter-spacing: .02em;
+  }
+  .ribbon-inner {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 1rem;
+    height: var(--ribbon-h);
+  }
+  .ribbon-age {
+    justify-self: start;
+    font-size: var(--t-3xs);
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--lime);
+    white-space: nowrap;
+  }
+
+  .facts { grid-column: 2; display: flex; align-items: center; justify-content: center; min-width: 0; overflow: hidden; }
+  .fact { white-space: nowrap; display: flex; align-items: center; }
+  .fact + .fact::before {
+    content: "";
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: rgba(199, 237, 97, .45);
+    margin-inline: .875rem;
+    flex: none;
+  }
+  .fact-hot { color: var(--lime); font-weight: 700; }
+
+  .ribbon-links { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 1.25rem; }
+  .ribbon-links a { color: rgba(255, 255, 255, .7); white-space: nowrap; }
+  .ribbon-links a:hover { color: var(--lime); }
+  .ribbon-call { display: none; }
+  @media (max-width: 1240px) { .ribbon-links a:nth-child(3) { display: none; } }
+  @media (max-width: 1100px) { .fact:nth-child(n + 2) { display: none; } }
+
+  /* ---- 2. mast ---- */
+  .mast-inner {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    height: 60px;
+  }
+  .mast-burger { display: none; }
+  .mast-brand { --brand-h: 34px; flex: none; color: #fff; }
+  .mast-brand:hover { color: #fff; }
+  .mast-brand .brandmark-tile { background: var(--lime); color: var(--lime-ink); }
+  .mast-brand .brandmark-name i { color: var(--lime); }
+
+  .quick { display: flex; align-items: center; gap: 1.375rem; min-width: 0; margin-left: auto; margin-right: .5rem; }
+  .quick-link {
+    font-size: var(--t-2xs);
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, .82);
+    white-space: nowrap;
+    padding-block: .375rem;
+    box-shadow: inset 0 -2px 0 transparent;
+    transition: box-shadow var(--fast) var(--ease), color var(--fast) var(--ease);
+  }
+  .quick-link:hover { color: #fff; box-shadow: inset 0 -2px 0 var(--lime); }
+  .quick-deals { color: var(--lemon-300); }
+  .quick-deals:hover { color: var(--lemon-200); box-shadow: inset 0 -2px 0 var(--lemon-400); }
+  @media (max-width: 1240px) { .quick-link:nth-child(5) { display: none; } }
+  @media (max-width: 1120px) { .quick-link:nth-child(3) { display: none; } }
+
+  .mast-search { flex: 0 1 280px; min-width: 0; }
+  .mast-brand + .mast-search { margin-left: auto; }
+  .mast-search :global(.strigger) {
+    width: 100%;
+    height: 40px;
+    background: rgba(255, 255, 255, .07);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15);
+    color: rgba(255, 255, 255, .85);
+  }
+  .mast-search :global(.strigger:hover) { box-shadow: inset 0 0 0 1px var(--lime), var(--shadow-leaf); }
+  .mast-search :global(.strigger-text) { color: rgba(255, 255, 255, .6); }
+  .mast-search :global(.strigger-kbd) { background: rgba(255, 255, 255, .12); color: rgba(255, 255, 255, .7); }
+
+  .act-cart :global(.cartlink) { border-color: var(--lime); color: #fff; }
+  .act-cart :global(.cartlink:hover) { color: #fff; }
+  .act-cart :global(.cartlink-ico) { background: var(--lime); color: var(--lime-ink); }
+
+  .mast-burger { color: #fff; }
+  .mast-burger :global(.mtrigger:hover) { background: rgba(255, 255, 255, .1); }
+
+  .mast-actions { display: flex; align-items: center; gap: .25rem; flex: none; }
+  .act {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--r-btn);
+    color: rgba(255, 255, 255, .82);
+    transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
+  }
+  .act:hover { background: rgba(255, 255, 255, .1); color: var(--lime); }
+  .act-cart { margin-left: .375rem; }
+
+  /* ---- 3. nav ---- */
+  .navbar { position: relative; background: var(--ember-950); border-top: 1px solid rgba(255, 255, 255, .08); }
+  .nav { display: flex; justify-content: center; height: 48px; }
+  .nav-list { display: flex; align-items: stretch; gap: .25rem; min-width: 0; }
+
+  .nav-item { position: static; display: flex; align-items: center; }
+  .nav-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 36px;
+    padding-inline: .875rem;
+    border-radius: var(--r-full);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    color: rgba(255, 255, 255, .72);
+    white-space: nowrap;
+    transition: color var(--fast) var(--ease), background var(--fast) var(--ease);
+  }
+  .nav-link:hover, .nav-item:hover > .nav-link, .nav-item:focus-within > .nav-link {
+    color: var(--lime-ink);
+    background: var(--lime);
+  }
+  .nav-link-all { color: #fff; font-weight: 700; }
+
+  @media (max-width: 1280px) { .nav-link { padding-inline: .625rem; font-size: var(--t-xs); } }
+
+  /* ---- mega menu (CSS only) — floating rounded panel ---- */
+  .mega {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    padding: .25rem var(--gut) 0;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(6px);
+    transition: opacity var(--mid) var(--ease), transform var(--mid) var(--ease), visibility var(--mid);
+    z-index: 5;
+  }
+  /* invisible bridge so the pointer can travel from link to panel */
+  .mega::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 16px; }
+  .has-mega:hover .mega,
+  .has-mega:focus-within .mega { opacity: 1; visibility: visible; transform: none; }
+
+  .mega-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2rem;
+    max-width: calc(var(--wrap) - 2 * var(--gut));
+    margin-inline: auto;
+    padding: 1.75rem 2rem;
+    background: var(--ember-900);
+    color: #fff;
+    border-radius: var(--r-xl);
+    box-shadow: var(--shadow-xl), 0 0 0 1px rgba(199, 237, 97, .18);
+  }
+  .mega-cols {
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+    gap: 1.75rem;
+  }
+  .mega-col ul { display: grid; gap: .0625rem; }
+  .mega-title {
+    font-size: var(--t-3xs);
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--lime);
+    margin-bottom: .75rem;
+  }
+
+  .mega-link {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    padding: .375rem .5rem;
+    margin-inline: -.5rem;
+    border-radius: var(--r-sm);
+    transition: background var(--fast) var(--ease);
+  }
+  .mega-link:hover { background: rgba(255, 255, 255, .07); }
+  .mega-ico {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    flex: none;
+    border-radius: var(--r-btn);
+    background: rgba(199, 237, 97, .14);
+    color: var(--lime);
+    transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
+  }
+  .mega-link:hover .mega-ico { background: var(--lime); color: var(--lime-ink); }
+  .mega-link-plain { padding-block: .3125rem; }
+  .mega-thumb {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    border-radius: var(--r-sm);
+    background: #fff;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18);
+    overflow: hidden;
+  }
+  .mega-thumb img { width: 100%; height: 100%; object-fit: contain; padding: 3px; }
+  .mega-count {
+    margin-left: auto;
+    padding-left: .5rem;
+    font-size: var(--t-3xs);
+    font-weight: 700;
+    color: rgba(255, 255, 255, .4);
+    font-variant-numeric: tabular-nums;
+  }
+  .mega-text { display: grid; min-width: 0; }
+  .mega-label { font-size: var(--t-sm); font-weight: 600; color: #fff; line-height: 1.35; }
+  .mega-note { font-size: var(--t-2xs); color: rgba(255, 255, 255, .55); line-height: 1.4; }
+
+  .mega-promo {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    width: 280px;
+    border-radius: var(--r-lg);
+    background: rgba(255, 255, 255, .06);
+    overflow: hidden;
+    color: #fff;
+  }
+  .mega-promo:hover { color: #fff; }
+  .mega-promo-img { display: block; height: 150px; overflow: hidden; }
+  .mega-promo-img { background: #fff; }
+  .mega-promo img { width: 100%; height: 100%; object-fit: contain; padding: 16px; mix-blend-mode: multiply; transition: transform var(--slow) var(--ease-out); }
+  .mega-promo:hover img { transform: scale(1.05); }
+  .mega-promo-body { padding: 1rem 1.125rem 1.25rem; display: grid; gap: .3125rem; align-content: start; }
+  .mega-promo-k { font-size: var(--t-3xs); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--lime); }
+  .mega-promo-title { font-family: var(--font-display); font-size: 1.125rem; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
+  .mega-promo-text { font-size: var(--t-xs); color: rgba(255, 255, 255, .6); line-height: 1.5; }
+  .mega-promo .link-arrow { margin-top: .5rem; justify-self: start; font-size: var(--t-xs); color: var(--lime); }
+
+  @media (max-width: 1160px) {
+    .mega-promo { display: none; }
+    .mega-panel { grid-template-columns: 1fr; }
+  }
+
+  /* ---- mobile ---- */
+  @media (max-width: 900px) {
+    .hdr { --ribbon-h: 30px; }
+    .ribbon-inner { grid-template-columns: minmax(0, 1fr) auto; }
+    .facts { grid-column: 1; min-width: 0; }
+    .fact { display: block; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+    .ribbon-call {
+      grid-column: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: .375rem;
+      color: #fff;
+      font-weight: 700;
+      white-space: nowrap;
+      padding-block: .25rem;
+    }
+    .mast-inner { height: 56px; gap: .375rem; }
+    /* the burger moves to the end of the bar, after the cart */
+    .mast-burger { display: flex; order: 9; margin-left: .125rem; }
+    .mast-brand { --brand-h: 30px; }
+    .mast-search { flex: none; width: auto; margin-left: auto; }
+    .mast-search :global(.strigger-text),
+    .mast-search :global(.strigger-kbd) { display: none; }
+    .mast-search :global(.strigger) {
+      width: 40px;
+      height: 40px;
+      justify-content: center;
+      border: 0;
+      padding: 0;
+      background: none;
+      box-shadow: none;
+      color: #fff;
+    }
+    .mast-search :global(.strigger:hover) { box-shadow: none; color: var(--lime); }
+    .act-cart { margin-left: .125rem; }
+  }
+  @media (max-width: 420px) { .hide-sm { display: none; } }
+</style>

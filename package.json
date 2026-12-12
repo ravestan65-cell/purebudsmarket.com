@@ -1,0 +1,25 @@
+{
+  "name": "purebuds-market",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pure Buds Market — European cannabis dispensary storefront (Astro + Svelte)",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.2.1",
+    "@astrojs/svelte": "^7.0.4",
+    "astro": "^5.1.5",
+    "svelte": "^5.17.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "flag-icons": "^7.5.0",
+    "typescript": "^5.9.3"
+  }
+}

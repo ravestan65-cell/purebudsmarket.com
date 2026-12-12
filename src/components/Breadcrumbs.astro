@@ -1,0 +1,66 @@
+---
+import type { Region } from '../config/regions';
+import { url } from '../config/regions';
+import { useTranslations } from '../i18n';
+
+interface Props {
+  region: Region;
+  items: { label: string; href?: string }[];
+}
+
+const { region, items } = Astro.props;
+const t = useTranslations(region.lang);
+const home = region.prefix || '/';
+
+const site = Astro.site?.origin ?? 'https://purebudsmarket.com';
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: t('nav.home'), item: new URL(home, site).href },
+    ...items.map((item, i) => ({
+      '@type': 'ListItem',
+      position: i + 2,
+      name: item.label,
+      ...(item.href ? { item: new URL(item.href, site).href } : {}),
+    })),
+  ],
+};
+---
+
+<nav class="crumbs" aria-label="Breadcrumb">
+  <ol>
+    <li><a href={home}>{t('nav.home')}</a></li>
+    {items.map((item) => (
+      <li>
+        {item.href ? <a href={item.href}>{item.label}</a> : <span aria-current="page">{item.label}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<script type="application/ld+json" set:html={JSON.stringify(schema)} is:inline />
+
+<style>
+  .crumbs { padding-block: 1rem .75rem; }
+  .crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: .125rem 0; }
+  .crumbs li {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    font-size: var(--t-xs);
+    font-weight: 500;
+  }
+  .crumbs li + li::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    margin-inline: .625rem;
+    border-top: 1.5px solid var(--ink-4);
+    border-right: 1.5px solid var(--ink-4);
+    transform: rotate(45deg);
+  }
+  .crumbs a { color: var(--ink-3); }
+  .crumbs a:hover { color: var(--ink); }
+  .crumbs span { color: var(--ink); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 36ch; }
+</style>

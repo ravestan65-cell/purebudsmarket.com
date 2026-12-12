@@ -1,0 +1,370 @@
+---
+/**
+ * Footer — a forest "sheet" with rounded top corners, sliding up over the page.
+ *
+ *   1. promises   — four icon + line assurances on the page ground
+ *   2. newsletter — a big bold invitation with a single pill form
+ *   3. links      — wordmark + contact, five link columns
+ *   4. signature  — oversized bold wordmark, cropped by the sheet
+ *   5. legal      — payments, disclaimer, © and the age mark
+ */
+import type { Region } from '../config/regions';
+import { url } from '../config/regions';
+import { DICT_KEYS, dictSubset, useTranslations } from '../i18n';
+import { PAYMENT_CHIPS } from '../config/payment-methods';
+import { SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_PHONE_TEL } from '../config/contact';
+import { buildFooter } from '../config/nav';
+import { LEGAL_DOCS, L } from '../data/content';
+import Icon from './Icon.astro';
+import NewsletterForm from './svelte/NewsletterForm.svelte';
+
+interface Props {
+  region: Region;
+  path?: string;
+}
+
+const { region } = Astro.props;
+const t = useTranslations(region.lang);
+const columns = buildFooter(region, t);
+const year = new Date().getFullYear();
+
+/** Company registration + licence numbers. Off until real numbers exist. */
+const SHOW_REGISTRATION_IDS = false;
+
+const legalLinks = LEGAL_DOCS.slice(0, 7).map((d) => ({
+  label: L(d.title, region.lang),
+  href: url(region, `legal/${d.slug}`),
+}));
+
+const trust = [
+  { icon: 'flask', title: t('home.why1'), text: t('product.coaNote') },
+  { icon: 'package', title: t('home.why2'), text: t('product.discreet') },
+  { icon: 'shield', title: t('home.why3'), text: region.legalNote },
+  { icon: 'chat', title: t('home.why4'), text: t('common.talkToUs') },
+];
+
+const payments = PAYMENT_CHIPS;
+
+const dNews = dictSubset(region.lang, [
+  ...DICT_KEYS.newsletter, 'common.close', 'contact.failed', 'form.',
+]);
+---
+
+<!-- 1 ────────────────────────────────────────────────────────── promises -->
+<section class="promise" aria-label="Our promises">
+  <div class="wrap">
+    <ul class="promise-list">
+      {trust.map((item) => (
+        <li class="promise-item">
+          <span class="promise-ico"><Icon name={item.icon} size={20} /></span>
+          <div>
+            <p class="promise-title">{item.title}</p>
+            <p class="promise-text clamp-2">{item.text}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<footer class="ftr">
+  <!-- 2 ──────────────────────────────────────────────────────── newsletter -->
+  <div class="wrap ftr-news" id="newsletter">
+    <div class="ftr-news-copy">
+      <p class="eyebrow eyebrow-light">{t('footer.newsletter')}</p>
+      <p class="ftr-news-title">{t('home.newsletter')}</p>
+      <p class="ftr-news-sub">{t('home.newsletterSub')}</p>
+    </div>
+    <div class="ftr-news-form">
+      <NewsletterForm client:visible dict={dNews} variant="footer" />
+    </div>
+  </div>
+
+  <!-- 3 ───────────────────────────────────────────────────────────── links -->
+  <div class="wrap ftr-main">
+    <div class="ftr-brand">
+      <a class="brandmark brandmark-light brandmark-full" href={region.prefix || '/'} aria-label="Pure Buds Market — home">
+        <span class="brandmark-tile"><Icon name="brand" size={26} stroke={1.5} /></span>
+        <span class="brandmark-word">
+          <span class="brandmark-name">Pure Buds <i>Market</i></span>
+          <span class="brandmark-sub">Botanical goods</span>
+        </span>
+      </a>
+
+      <p class="ftr-tag">{t('brand.tagline')}</p>
+
+      <ul class="ftr-contact">
+        <li>
+          <a href={`mailto:${SUPPORT_EMAIL}`}><Icon name="mail" size={15} /> {SUPPORT_EMAIL}</a>
+        </li>
+        <li>
+          <a href={`tel:${SUPPORT_PHONE_TEL}`}><Icon name="phone" size={15} /> {SUPPORT_PHONE}</a>
+        </li>
+        <li><span><Icon name="clock" size={15} /> {t('contact.hoursValue')}</span></li>
+      </ul>
+    </div>
+
+    <div class="ftr-cols">
+      {columns.map((col) => (
+        <nav class="ftr-col" aria-label={col.title}>
+          <p class="ftr-col-title">{col.title}</p>
+          <ul>
+            {col.links.map((link) => (
+              <li><a href={link.href}>{link.label}</a></li>
+            ))}
+          </ul>
+        </nav>
+      ))}
+
+      <nav class="ftr-col" aria-label={t('footer.legalCol')}>
+        <p class="ftr-col-title">{t('footer.legalCol')}</p>
+        <ul>
+          {legalLinks.map((link) => (
+            <li><a href={link.href}>{link.label}</a></li>
+          ))}
+          <li>
+            <a class="ftr-all" href={url(region, 'legal')}>
+              {t('common.viewAll')} <Icon name="arrowRight" size={13} />
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+
+  <!-- 4 ───────────────────────────────────────────────────────── signature -->
+  <div class="ftr-sig" aria-hidden="true">
+    <span>Pure Buds <i>Market</i></span>
+  </div>
+
+  <!-- 5 ────────────────────────────────────────────────────────────── legal -->
+  <div class="ftr-legal">
+    <div class="wrap">
+      <div class="ftr-pay">
+        <p class="ftr-pay-k">{t('footer.payments')}</p>
+        <ul class="ftr-pay-list">
+          {payments.map((p) => <li class="paychip">{p}</li>)}
+        </ul>
+        <p class="ftr-pay-note">
+          <Icon name="lock" size={13} /> {t('cart.secure')}
+        </p>
+      </div>
+
+      <p class="ftr-disclaimer">{t('footer.disclaimer')}</p>
+
+      <div class="ftr-bottom">
+        <p>© {year} Pure Buds Market — {t('footer.rights')}</p>
+        {SHOW_REGISTRATION_IDS && (
+          <p class="ftr-meta">{t('footer.regNo')}: [REGISTRATION NUMBER] · [STATE LICENCE NUMBER]</p>
+        )}
+        <p class="ftr-age">
+          <span class="ftr-age-n">{region.minAge}+</span>
+          {t('footer.ageWarning', { age: region.minAge })}
+        </p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  /* ═════════════════════════════════════════════════════════ promises */
+  .promise { padding-block: clamp(1.75rem, 3.5vw, 2.75rem); }
+  .promise-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem 2rem;
+  }
+  .promise-item { display: flex; align-items: flex-start; gap: .875rem; }
+  .promise-ico {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    flex: none;
+    border-radius: var(--r-btn);
+    background: var(--ember-50);
+    color: var(--ember-700);
+  }
+  .promise-title { font-family: var(--font-display); font-size: 1rem; font-weight: 700; line-height: 1.3; letter-spacing: -.015em; }
+  .promise-text { font-size: var(--t-xs); color: var(--ink-3); line-height: 1.5; margin-top: .25rem; }
+  @media (max-width: 980px) { .promise-list { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .promise-list { grid-template-columns: 1fr; } }
+
+  /* ═════════════════════════════════════════════════════════ footer sheet */
+  .ftr {
+    position: relative;
+    overflow: hidden;
+    background: var(--dark);
+    color: rgba(255, 255, 255, .78);
+    border-radius: var(--r-2xl) var(--r-2xl) 0 0;
+    padding-top: clamp(2.5rem, 6vw, 5rem);
+  }
+
+  /* ══════════════════════════════════════════════════════════ newsletter */
+  .ftr-news {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr);
+    gap: 2rem 4rem;
+    align-items: end;
+    padding-bottom: clamp(2.5rem, 5vw, 4rem);
+    border-bottom: 1px solid var(--line-3);
+  }
+  .ftr-news-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.875rem, 4vw, 3.125rem);
+    font-weight: 700;
+    line-height: 1.02;
+    color: #fff;
+    letter-spacing: -.03em;
+    margin-top: .875rem;
+    max-width: 16ch;
+  }
+  .ftr-news-sub { font-size: var(--t-sm); color: rgba(255, 255, 255, .6); margin-top: .875rem; max-width: 50ch; }
+  @media (max-width: 860px) { .ftr-news { grid-template-columns: 1fr; } }
+
+  /* ══════════════════════════════════════════════════════════════ links */
+  .ftr-main {
+    display: grid;
+    grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+  }
+  @media (max-width: 900px) { .ftr-main { grid-template-columns: 1fr; } }
+
+  .ftr-tag { color: rgba(255, 255, 255, .6); font-size: var(--t-sm); margin-top: 1.25rem; max-width: 32ch; line-height: 1.6; }
+
+  .ftr-contact { margin-top: 1.25rem; display: grid; gap: .25rem; }
+  .ftr-contact a, .ftr-contact span {
+    display: inline-flex;
+    align-items: center;
+    gap: .625rem;
+    padding: .25rem 0;
+    font-size: var(--t-sm);
+    color: rgba(255, 255, 255, .85);
+  }
+  .ftr-contact :global(svg) { color: var(--ember-300); flex: none; }
+  .ftr-contact a:hover { color: #fff; }
+
+  .ftr-cols {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2rem 1.5rem;
+  }
+  @media (max-width: 1100px) { .ftr-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 720px) { .ftr-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .ftr-col-title {
+    font-size: var(--t-3xs);
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--ember-300);
+    margin-bottom: 1rem;
+  }
+  .ftr-col li + li { margin-top: .125rem; }
+  .ftr-col a {
+    display: inline-block;
+    padding: .25rem 0;
+    font-size: var(--t-sm);
+    color: rgba(255, 255, 255, .72);
+    line-height: 1.45;
+    transition: color var(--fast) var(--ease);
+  }
+  .ftr-col a:hover { color: #fff; }
+  .ftr-all {
+    display: inline-flex !important;
+    align-items: center;
+    gap: .375rem;
+    font-weight: 600;
+    color: #fff !important;
+    border-bottom: 1px solid rgba(255, 255, 255, .4);
+  }
+
+  /* ══════════════════════════════════════════════════════════ signature */
+  .ftr-sig {
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+    height: clamp(3rem, 8.5vw, 8rem);
+    margin-top: -.5rem;
+    pointer-events: none;
+    user-select: none;
+  }
+  .ftr-sig span {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.75rem, 10.5vw, 10rem);
+    line-height: .95;
+    letter-spacing: -.05em;
+    white-space: nowrap;
+    color: rgba(255, 255, 255, .07);
+  }
+  .ftr-sig i { font-style: normal; color: rgba(199, 237, 97, .14); }
+
+  /* ══════════════════════════════════════════════════════════════ legal */
+  .ftr-legal { position: relative; background: var(--ember-950); padding-block: 1.5rem 1.75rem; }
+
+  .ftr-pay {
+    display: flex;
+    align-items: center;
+    gap: .75rem 1rem;
+    flex-wrap: wrap;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--line-3);
+  }
+  .ftr-pay-k {
+    font-size: var(--t-3xs);
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, .5);
+  }
+  .ftr-pay-list { display: flex; flex-wrap: wrap; gap: .375rem; }
+  .paychip {
+    padding: .3125rem .875rem;
+    border-radius: var(--r-full);
+    background: rgba(255, 255, 255, .08);
+    font-size: var(--t-2xs);
+    font-weight: 600;
+    color: rgba(255, 255, 255, .9);
+  }
+  .ftr-pay-note {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    margin-left: auto;
+    font-size: var(--t-2xs);
+    color: rgba(255, 255, 255, .55);
+  }
+  .ftr-pay-note :global(svg) { color: var(--ember-300); }
+
+  .ftr-disclaimer {
+    margin-top: 1.25rem;
+    font-size: var(--t-2xs);
+    line-height: 1.65;
+    color: rgba(255, 255, 255, .45);
+    max-width: 120ch;
+  }
+
+  .ftr-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-top: 1.25rem;
+    color: rgba(255, 255, 255, .5);
+    font-size: var(--t-2xs);
+  }
+
+  .ftr-age { display: inline-flex; align-items: center; gap: .5rem; color: rgba(255, 255, 255, .7); }
+  .ftr-age-n {
+    display: inline-grid;
+    place-items: center;
+    padding: .125rem .5rem;
+    border-radius: var(--r-full);
+    background: var(--lemon-500);
+    color: #fff;
+    font-weight: 700;
+  }
+</style>

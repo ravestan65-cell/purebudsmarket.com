@@ -1,0 +1,1100 @@
+---
+/**
+ * Home page — an editorial storefront: calm, spacious, and two clicks from a bag.
+ *
+ *   hero        — a lemon-green-black panel: the pitch, CTAs and the running
+ *                 deal on top, then the six licensed-menu categories as wide
+ *                 cream cards with a packshot bleeding off each right edge
+ *   categories  — every shop outside the licensed menu, as a compact tile row
+ *   promise     — slow marquee of assurances
+ *   picks       — 8 pre-rolls, four-up
+ *   shelves     — one section per licensed-menu category: thumbnailed
+ *                 subcategory tiles + a row of four products
+ *   finder      — forest panel: strain types as big rows; an endless
+ *                 category-picture slider with effect pills beneath
+ *   deals       — clay panel with the headline reduction + four products
+ *   bestsellers — ranked snap rail
+ *   why         — four numbered reasons + the numbers
+ *   ribbon      — two endless rows of products sliding opposite ways
+ *   new in      — snap rail
+ *   reviews     — three verified quotes
+ *   journal     — one lead story + two
+ *   compliance  — the legal footing, last
+ */
+import { getRegion, regionPaths, url } from '../../config/regions';
+import { formatLocal, formatNumber, formatPrice, useTranslations } from '../../i18n';
+import {
+  DISPENSARY_CATEGORIES, PRODUCTS, brandsOf, byCollection, categoryImage, discountPct, productsFor, subcategoryImage,
+} from '../../data/products';
+import { CATEGORIES, EFFECTS, STRAIN_TYPES, tx } from '../../data/taxonomy';
+import { POSTS, L } from '../../data/content';
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Icon from '../../components/Icon.astro';
+import Stars from '../../components/Stars.astro';
+
+export function getStaticPaths() {
+  return regionPaths();
+}
+
+const region = getRegion(Astro.params.region);
+const t = useTranslations(region.lang);
+const lang = region.lang;
+const all = productsFor(region);
+
+/* The picks shelf is a pre-roll shelf: featured pre-rolls first, then the
+   best-reviewed ones in stock, so it always fills eight cards. */
+const prerollPool = all.filter((p) => p.category === 'prerolls');
+const picks = [
+  ...prerollPool.filter((p) => p.featured && p.inStock),
+  ...prerollPool.filter((p) => !p.featured && p.inStock).sort((a, b) => b.rating * Math.log(b.reviewCount + 2) - a.rating * Math.log(a.reviewCount + 2)),
+  ...prerollPool.filter((p) => !p.inStock),
+].slice(0, 8);
+const bestsellers = [...all].sort((a, b) => b.reviewCount - a.reviewCount).slice(0, 10);
+const newArrivals = byCollection(all, 'new-arrivals');
+const deals = byCollection(all, 'deals');
+/* Home-page shelves lead with what can actually go in a bag today. */
+const inStockFirst = (list: typeof all) => [...list.filter((p) => p.inStock), ...list.filter((p) => !p.inStock)];
+const newIn = inStockFirst(newArrivals).slice(0, 12);
+/* Product ribbon under "Why Pure Buds Market": well-rated, in-stock, one per brand-ish. */
+const ribbon = inStockFirst([...all].filter((p) => p.inStock).sort((a, b) => b.rating * Math.log(b.reviewCount + 2) - a.rating * Math.log(a.reviewCount + 2)))
+  .filter((p, i, list) => list.findIndex((q) => q.brand === p.brand) === i || i % 3 === 0)
+  .slice(0, 16);
+const dealPicks = inStockFirst([...deals].sort((a, b) => (discountPct(b) ?? 0) - (discountPct(a) ?? 0) || b.rating - a.rating)).slice(0, 4);
+const posts = POSTS.slice(0, 3);
+const brands = brandsOf(all);
+
+/* The headline figure is the deepest real reduction currently running. */
+const maxOff = deals.reduce((n, p) => Math.max(n, discountPct(p) ?? 0), 0);
+
+/* Strain type and effects: seeds plus every licensed-menu product that states one. */
+const strained = all.filter((p) => p.strainType);
+
+const categoryCounts = CATEGORIES.map((c) => ({
+  ...c,
+  count: all.filter((p) => p.category === c.id).length,
+  image: categoryImage(c.id),
+}));
+const cannabisCats = categoryCounts.filter((c) => DISPENSARY_CATEGORIES.includes(c.id));
+const shopCats = categoryCounts.filter((c) => !DISPENSARY_CATEGORIES.includes(c.id));
+
+const strainCounts = STRAIN_TYPES.map((s) => ({
+  ...s,
+  count: strained.filter((p) => p.strainType === s.id).length,
+}));
+
+const effectCounts = EFFECTS.map((e) => ({
+  ...e,
+  count: strained.filter((p) => p.effects.includes(e.id)).length,
+})).filter((e) => e.count > 0);
+
+/* One shelf per licensed-menu category. Products are dealt round-robin across
+   subcategories so a shelf shows the range (an eighth, an ounce, pre-ground…)
+   rather than four near-identical items; photographed products only. */
+const PLACEHOLDER = '/images/placeholder.svg';
+const shelves = cannabisCats.map((c) => {
+  const pool = inStockFirst(all.filter((p) => p.category === c.id && p.image !== PLACEHOLDER));
+  const bySub = new Map<string, typeof pool>();
+  for (const p of pool) {
+    const k = p.subcategory ?? '';
+    if (!bySub.has(k)) bySub.set(k, []);
+    bySub.get(k)!.push(p);
+  }
+  const queues = [...bySub.values()];
+  const products: typeof pool = [];
+  for (let i = 0; products.length < 4 && queues.some((q) => q.length); i++) {
+    const q = queues[i % queues.length];
+    if (q.length) products.push(q.shift()!);
+  }
+  const subs = c.subcategories
+    .map((s) => ({
+      ...s,
+      count: all.filter((p) => p.category === c.id && (p.subcategory === s.slug || p.tags.includes(s.slug))).length,
+      image: subcategoryImage(s.slug),
+    }))
+    .filter((s) => s.count > 0);
+  return { ...c, products, subs };
+});
+
+/* Hero: the six licensed-menu categories as wide tiles — a kicker, the name,
+   the one-line blurb, a Shop Now pill, and the category's best packshot
+   bleeding off the right edge. The kicker is the only copy written here; the
+   name and blurb come from the taxonomy so a new category needs no edit. */
+const HERO_KICKERS: Record<string, string> = {
+  flower: 'Top shelf',
+  prerolls: 'Ready to light',
+  vapes: 'Smooth and discreet',
+  concentrates: 'Premium quality',
+  edibles: 'Fresh & delicious',
+  wellness: 'Shop the best in',
+};
+const heroCards = cannabisCats.map((c) => ({ ...c, kicker: HERO_KICKERS[c.id] ?? t('common.new') }));
+
+/* Trust stats. Orders delivered and rating are placeholders — see README. */
+const stats = [
+  { to: 184000, decimals: 0, suffix: '+', label: t('home.stat1') },
+  { to: 4.8, decimals: 1, suffix: ' / 5', label: t('home.stat2') },
+  { to: brands.length, decimals: 0, suffix: '+', label: t('home.stat3') },
+  { to: PRODUCTS.length, decimals: 0, suffix: '+', label: t('home.stat4') },
+].map((s) => ({
+  ...s,
+  display: s.to.toLocaleString(region.locale, {
+    minimumFractionDigits: s.decimals,
+    maximumFractionDigits: s.decimals,
+  }) + s.suffix,
+}));
+
+const why = [
+  { icon: 'leaf', title: t('home.why1'), body: t('home.why1Body') },
+  { icon: 'package', title: t('home.why2'), body: t('home.why2Body') },
+  { icon: 'shield', title: t('home.why3'), body: t('home.why3Body') },
+  { icon: 'chat', title: t('home.why4'), body: t('home.why4Body') },
+];
+
+const reviews = [
+  {
+    name: 'Marcus D.', place: 'Berlin, DE', rating: 5,
+    text: 'Third order in. Packaging is genuinely discreet, the seeds arrived in the original breeder packs, and every one I have popped so far has germinated.',
+  },
+  {
+    name: 'Alicia R.', place: 'Lisbon, PT', rating: 5,
+    text: 'The filters actually work — I found an autoflower for my balcony in two clicks. Support got back to me in under two hours.',
+  },
+  {
+    name: 'Trevor P.', place: 'Dublin, IE', rating: 4,
+    text: 'Arrived in four days, exactly as promised. Plain box, nothing on the outside, and the tracking updated the whole way.',
+  },
+];
+
+const productCount = PRODUCTS.length;
+---
+
+<Base
+  region={region}
+  title={`Pure Buds Market — ${t('home.heroTitle')}`}
+  description={t('home.heroSub')}
+  path=""
+>
+  <!-- ══════════════════════════════════════════════════════════════ hero -->
+  <section class="wrap hero-wrap">
+    <div class="hero">
+      <div class="hero-head">
+        <div class="hero-copy">
+          <p class="hero-eyebrow">{t('home.heroEyebrow')}</p>
+          <h1 class="hero-title">{t('home.heroTitle')}</h1>
+        </div>
+
+        <div class="hero-side">
+          <p class="hero-sub">{t('home.heroSub')}</p>
+          <div class="hero-cta">
+            <a class="btn btn-accent btn-lg" href={url(region, 'shop')}>
+              {t('home.heroCta')}
+              <Icon name="arrowRight" size={16} stroke={2} />
+            </a>
+            <a class="btn btn-onDark btn-lg" href={url(region, 'collection/best-sellers')}>
+              <Icon name="star" size={15} />
+              {t('home.heroCta2')}
+            </a>
+          </div>
+          <a class="hero-deal" href={url(region, 'collection/deals')}>
+            <span class="hero-deal-n num">−{maxOff}%</span>
+            <span class="hero-deal-t">{t('announce.saleShort')} · {formatNumber(deals.length, region)} {t('common.products')}</span>
+            <Icon name="arrowRight" size={15} stroke={2} />
+          </a>
+        </div>
+      </div>
+
+      <!-- the licensed menu, six wide tiles: kicker, name, one line, Shop Now -->
+      <ul class="hcards">
+        {heroCards.map((c, i) => (
+          <li>
+            <a class="hcard" href={url(region, `category/${c.slug}`)}>
+              <span class="hcard-body">
+                <span class="hcard-k">{c.kicker}</span>
+                <span class="hcard-name">{tx(c.name, lang)}</span>
+                <span class="hcard-sub">{tx(c.blurb, lang)}</span>
+                <span class="hcard-cta">
+                  {t('common.shopNow')}
+                  <Icon name="arrowRight" size={15} stroke={2} />
+                </span>
+              </span>
+              <span class="hcard-art">
+                <img src={c.image} alt="" width="320" height="320" loading={i < 3 ? 'eager' : 'lazy'} decoding="async"
+                     fetchpriority={i === 0 ? 'high' : undefined}
+                     onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='/images/placeholder.svg'}" />
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════ categories -->
+  <section class="wrap section-tight cats-sec">
+    <SectionHead
+      eyebrow={t('nav.categories')}
+      title={t('home.moreShops')}
+      sub={t('home.moreShopsSub')}
+      ctaLabel={t('nav.shopAll')}
+      ctaHref={url(region, 'shop')}
+    />
+    <ul class="cats">
+      {shopCats.map((c) => (
+        <li>
+          <a class="cat" href={url(region, `category/${c.slug}`)}>
+            <span class="cat-img">
+              <img src={c.image} alt="" width="120" height="120" loading="lazy" decoding="async"
+                   onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='/images/placeholder.svg'}" />
+            </span>
+            <span class="cat-text">
+              <span class="cat-name">{tx(c.name, lang)}</span>
+              <span class="cat-n">{formatNumber(c.count, region)}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ promise -->
+  <section class="promise-strip" aria-label="Why shop with us">
+    <div class="marquee" style="--marquee-dur:38s; --marquee-gap:0; --marquee-fade: var(--ember-900)">
+      <div class="marquee-track">
+        {[0, 1].map((copy) => (
+          <ul class="promise-row" aria-hidden={copy === 1 ? 'true' : undefined}>
+            {[...why, ...why].map((w) => (
+              <li><Icon name={w.icon} size={16} /> {w.title}</li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════════════════════════════════════════════════════ picks -->
+  <section class="wrap section">
+    <SectionHead
+      eyebrow={t('nav.featured')}
+      title={t('home.featured')}
+      sub={t('home.featuredSub')}
+      ctaLabel={t('common.viewAll')}
+      ctaHref={url(region, 'category/pre-rolls')}
+    />
+    <div class="pgrid">
+      {picks.map((p, i) => <ProductCard product={p} region={region} eager={i < 4} />)}
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ shelves -->
+  {shelves.map((c) => (
+    <section class="wrap shelf">
+      <div class="shelf-head">
+        <div class="shelf-title-wrap">
+          <span class="shelf-ico"><Icon name={c.icon} size={18} /></span>
+          <div>
+            <h2 class="shelf-title">{tx(c.name, lang)}</h2>
+            <p class="shelf-sub">{tx(c.blurb, lang)}</p>
+          </div>
+        </div>
+        <a class="btn btn-ghost btn-sm" href={url(region, `category/${c.slug}`)}>
+          {t('common.viewAll')} · {formatNumber(c.count, region)}
+          <Icon name="arrowRight" size={14} stroke={2} />
+        </a>
+      </div>
+      <ul class="shelf-subs">
+        {c.subs.map((s) => (
+          <li>
+            <a class="shelf-sub-tile" href={url(region, `category/${c.slug}/${s.slug}`)}>
+              <span class="shelf-sub-img">
+                <img src={s.image} alt="" width="56" height="56" loading="lazy" decoding="async"
+                     onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='/images/placeholder.svg'}" />
+              </span>
+              <span class="shelf-sub-text">
+                <span class="shelf-sub-name">{tx(s.name, lang)}</span>
+                <span class="shelf-sub-n">{formatNumber(s.count, region)}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="pgrid pgrid-4">
+        {c.products.map((p) => <ProductCard product={p} region={region} />)}
+      </div>
+    </section>
+  ))}
+
+  <!-- ═══════════════════════════════════════════════════ strain + effects -->
+  <section class="wrap">
+    <div class="finder">
+      <div class="finder-col">
+        <SectionHead eyebrow={t('nav.byStrain')} title={t('nav.byStrain')} light />
+        <ul class="strains">
+          {strainCounts.map((s) => (
+            <li>
+              <a class="strain" href={url(region, `shop?strain=${s.id}`)}>
+                <i class:list={['sw', `sw-${s.id}`]} aria-hidden="true"></i>
+                <span class="strain-name">{tx(s.name, lang)}</span>
+                <span class="strain-note">{tx(s.note, lang)}</span>
+                <span class="strain-n">{s.count}</span>
+                <span class="strain-go"><Icon name="arrowRight" size={16} stroke={2} /></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="finder-col finder-fx">
+        <SectionHead eyebrow={t('nav.categories')} title={t('home.shopByCategory')} light />
+
+        <!-- endless category slider: the list is rendered twice and the track
+             slides by half its width, so the loop never shows a seam -->
+        <div class="marquee catslide" style="--marquee-dur:32s; --marquee-gap:0; --marquee-fade: var(--dark)">
+          <div class="marquee-track">
+            {[0, 1].map((copy) => (
+              <ul class="catslide-row" aria-hidden={copy === 1 ? 'true' : undefined}>
+                {categoryCounts.map((c) => (
+                  <li>
+                    <a class="catslide-card" href={url(region, `category/${c.slug}`)} tabindex={copy === 1 ? -1 : undefined}>
+                      <span class="catslide-img">
+                        <img src={c.image} alt="" width="160" height="160" loading="lazy" decoding="async"
+                             onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='/images/placeholder.svg'}" />
+                      </span>
+                      <span class="catslide-name">{tx(c.name, lang)}</span>
+                      <span class="catslide-n">{formatNumber(c.count, region)}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+
+        <p class="fx-k">{t('home.byEffect')}</p>
+        <ul class="effects">
+          {effectCounts.map((e) => (
+            <li>
+              <a class="eff" href={url(region, `shop?effect=${e.id}`)}>
+                {tx(e.name, lang)}
+                <span class="eff-n">{e.count}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════════════════════════════════════════════════════ deals -->
+  <section class="wrap section">
+    <div class="deals">
+      <div class="deals-head">
+        <div>
+          <p class="eyebrow eyebrow-accent">{t('nav.deals')}</p>
+          <h2 class="deals-title">{t('home.dealsTitle')}</h2>
+          <p class="deals-sub">{t('home.dealsSub')}</p>
+        </div>
+        <div class="deals-side">
+          <p class="deals-pct num">−{maxOff}%</p>
+          <a class="btn btn-clay" href={url(region, 'collection/deals')}>
+            {t('home.dealsCta')} · {formatNumber(deals.length, region)}
+            <Icon name="arrowRight" size={15} stroke={2} />
+          </a>
+        </div>
+      </div>
+      <div class="pgrid pgrid-4">
+        {dealPicks.map((p) => <ProductCard product={p} region={region} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════════════════════════════════════════════════ bestsellers -->
+  <section class="section-tight rail-sec">
+    <div class="wrap">
+      <SectionHead
+        eyebrow={t('common.bestseller')}
+        title={t('home.bestsellers')}
+        sub={t('home.bestsellersSub')}
+        ctaLabel={t('common.viewAll')}
+        ctaHref={url(region, 'collection/best-sellers')}
+      />
+    </div>
+    <div class="wrap rail-wrap">
+      <div class="rail" data-rail>
+        {bestsellers.map((p, i) => <ProductCard product={p} region={region} rank={i + 1} />)}
+      </div>
+      <div class="rail-nav">
+        <button class="iconbtn" data-rail-prev aria-label="Previous"><Icon name="arrowLeft" size={16} /></button>
+        <button class="iconbtn" data-rail-next aria-label="Next"><Icon name="arrowRight" size={16} /></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════════════════════════════════════════════════════════ why -->
+  <section class="wrap section why-sec">
+    <div class="why">
+      <div class="why-head">
+        <p class="eyebrow">{t('brand.since')}</p>
+        <h2 class="h2 why-title">{t('home.whyTitle')}</h2>
+        <p class="lede">{t('home.whySub')}</p>
+      </div>
+
+      <div class="why-grid">
+        {why.map((w, i) => (
+          <article class="why-item">
+            <span class="why-ico"><Icon name={w.icon} size={20} /></span>
+            <p class="why-n">0{i + 1}</p>
+            <h3 class="why-item-title">{w.title}</h3>
+            <p class="why-body">{w.body}</p>
+          </article>
+        ))}
+      </div>
+
+      <div class="stats">
+        {stats.map((s, i) => (
+          <div class="stat">
+            <p class="stat-v num">
+              <span class="stat-n" data-count-to={s.to} data-count-decimals={s.decimals}
+                    data-count-suffix={s.suffix} data-count-delay={i * 90} aria-hidden="true">{s.display}</span>
+              <span class="sr-only">{s.display}</span>
+            </p>
+            <p class="stat-l">{s.label}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════ product ribbon -->
+  <section class="pribbon" aria-label={t('home.bestsellers')}>
+    {[false, true].map((reverse) => (
+      <div class:list={['marquee', reverse && 'marquee-reverse']} style="--marquee-dur:70s; --marquee-gap:0">
+        <div class="marquee-track">
+          {[0, 1].map((copy) => (
+            <ul class="pribbon-row" aria-hidden={copy === 1 || reverse ? 'true' : undefined}>
+              {(reverse ? [...ribbon].reverse() : ribbon).map((p) => (
+                <li>
+                  <a class="ptile" href={url(region, `product/${p.slug}`)} tabindex={copy === 1 || reverse ? -1 : undefined}>
+                    <span class="ptile-img">
+                      <img src={p.image} alt="" width="120" height="120" loading="lazy" decoding="async"
+                           onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='/images/placeholder.svg'}" />
+                    </span>
+                    <span class="ptile-body">
+                      <span class="ptile-brand">{p.brand}</span>
+                      <span class="ptile-name">{p.name}</span>
+                      <span class="ptile-price">{formatPrice(p.price, region)}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
+    ))}
+  </section>
+
+  <script is:inline>
+    /* Rail arrows — scroll one viewport of cards at a time. */
+    document.querySelectorAll('.rail-wrap').forEach((wrap) => {
+      const rail = wrap.querySelector('[data-rail]');
+      if (!rail) return;
+      const step = () => rail.clientWidth * 0.9;
+      wrap.querySelector('[data-rail-prev]')?.addEventListener('click', () => rail.scrollBy({ left: -step(), behavior: 'smooth' }));
+      wrap.querySelector('[data-rail-next]')?.addEventListener('click', () => rail.scrollBy({ left: step(), behavior: 'smooth' }));
+    });
+  </script>
+
+  <script is:inline define:vars={{ locale: region.locale }}>
+    (() => {
+      const els = document.querySelectorAll('[data-count-to]');
+      if (!els.length) return;
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (still || !('IntersectionObserver' in window)) return;
+      const DURATION = 1400;
+      const ease = (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
+      const run = (el) => {
+        const target = Number(el.dataset.countTo);
+        const decimals = Number(el.dataset.countDecimals) || 0;
+        const suffix = el.dataset.countSuffix || '';
+        const delay = Number(el.dataset.countDelay) || 0;
+        const final = el.textContent;
+        if (!Number.isFinite(target)) return;
+        const fmt = (n) => n.toLocaleString(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix;
+        el.textContent = fmt(0);
+        let start = null;
+        const tick = (now) => {
+          if (start === null) start = now;
+          const p = Math.min(1, (now - start) / DURATION);
+          if (p < 1) { el.textContent = fmt(target * ease(p)); requestAnimationFrame(tick); }
+          else el.textContent = final;
+        };
+        setTimeout(() => requestAnimationFrame(tick), delay);
+      };
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) { if (!e.isIntersecting) continue; io.unobserve(e.target); run(e.target); }
+      }, { threshold: 0.6 });
+      for (const el of els) io.observe(el);
+    })();
+  </script>
+
+  <!-- ═════════════════════════════════════════════════════════════ new in -->
+  <section class="section-tight rail-sec">
+    <div class="wrap">
+      <SectionHead
+        eyebrow={t('common.new')}
+        title={t('home.newIn')}
+        sub={t('home.newInSub')}
+        ctaLabel={t('common.viewAll')}
+        ctaHref={url(region, 'collection/new-arrivals')}
+        tone="sun"
+      />
+    </div>
+    <div class="wrap rail-wrap">
+      <div class="rail" data-rail>
+        {newIn.map((p) => <ProductCard product={p} region={region} />)}
+      </div>
+      <div class="rail-nav">
+        <button class="iconbtn" data-rail-prev aria-label="Previous"><Icon name="arrowLeft" size={16} /></button>
+        <button class="iconbtn" data-rail-next aria-label="Next"><Icon name="arrowRight" size={16} /></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════ reviews -->
+  <section class="wrap section-tight">
+    <SectionHead title={t('home.reviewsTitle')} sub={t('home.reviewsSub')} count={`★ ${stats[1].display}`} />
+    <div class="revs">
+      {reviews.map((r) => (
+        <figure class="rev">
+          <Stars value={r.rating} size={14} />
+          <blockquote class="rev-text">“{r.text}”</blockquote>
+          <figcaption class="rev-foot">
+            <span class="rev-av" aria-hidden="true">{r.name.charAt(0)}</span>
+            <span>
+              <span class="rev-name">{r.name}</span>
+              <span class="rev-place">{r.place}</span>
+            </span>
+            <span class="rev-ok"><Icon name="check" size={12} stroke={2.4} /> {t('product.verified')}</span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════ journal -->
+  <section class="wrap section-tight">
+    <SectionHead
+      eyebrow={t('nav.blog')}
+      title={t('home.journal')}
+      sub={t('home.journalSub')}
+      ctaLabel={t('blog.allPosts')}
+      ctaHref={url(region, 'blog')}
+    />
+    <div class="posts">
+      {posts.map((post, i) => (
+        <a class:list={['post', i === 0 && 'post-lead']} href={url(region, `blog/${post.slug}`)}>
+          <div class="post-img">
+            <img src={categoryImage(['seeds', 'mushrooms', 'growshop'][i % 3])} alt=""
+                 width="480" height="300" loading="lazy" decoding="async"
+                 onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='/images/placeholder.svg'}" />
+          </div>
+          <div class="post-body">
+            <p class="post-meta">{t('blog.readTime', { n: post.readMinutes })} · {post.author}</p>
+            <h3 class="post-title">{L(post.title, lang)}</h3>
+            <p class="post-ex clamp-2">{L(post.excerpt, lang)}</p>
+            <span class="link-arrow post-cta">{t('common.readMore')} <Icon name="arrowRight" size={13} /></span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- ═════════════════════════════════════════════════════════ compliance -->
+  <section class="wrap compliance-sec">
+    <div class="compliance">
+      <span class="compliance-ico"><Icon name="shield" size={18} /></span>
+      <div>
+        <p class="compliance-title">{t('nav.compliance')} <span class="muted">· {productCount} {t('home.stat4').toLowerCase()}</span></p>
+        <p class="compliance-text">{region.legalNote}</p>
+      </div>
+      <a class="link-arrow compliance-cta" href={url(region, 'legal/compliance')}>
+        {t('nav.legal')} <Icon name="arrowRight" size={13} />
+      </a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ═══════════════════════════════════════════════════════════════════ hero */
+  /* One forest-green panel. The pitch sits on it; the six category cards
+     sit *in* it, cream on forest green, so the packshots still read — they are
+     shot on white and multiply into the card. */
+  .hero-wrap { padding-top: clamp(1rem, 2vw, 1.5rem); }
+  .hero {
+    padding: clamp(1.25rem, 2.6vw, 2rem);
+    border-radius: var(--r-2xl);
+    background:
+      radial-gradient(90% 120% at 100% 0%, rgba(199, 237, 97, .13) 0%, transparent 60%),
+      var(--ember-950);
+    color: #fff;
+  }
+
+  /* ---- the pitch ---- */
+  .hero-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: end;
+    gap: clamp(1.5rem, 3vw, 3rem);
+    padding-bottom: clamp(1.25rem, 2.4vw, 1.875rem);
+  }
+  .hero-copy { min-width: 0; }
+  .hero-eyebrow {
+    display: inline-flex;
+    padding: .375rem .875rem;
+    border-radius: var(--r-full);
+    background: rgba(199, 237, 97, .14);
+    font-size: var(--t-3xs);
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--lime);
+  }
+  .hero-title {
+    margin-top: 1rem;
+    font-size: clamp(1.875rem, 3.4vw, 2.875rem);
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: -.04em;
+  }
+  .hero-sub { color: rgba(255, 255, 255, .68); font-size: var(--t-base); line-height: 1.6; text-align: right; }
+
+  .hero-side { min-width: 0; display: grid; justify-items: end; gap: 1.125rem; }
+  .hero-cta { display: flex; gap: .625rem; flex-wrap: wrap; justify-content: flex-end; }
+
+  /* the running reduction, kept from the old sale tile */
+  .hero-deal {
+    display: inline-flex;
+    align-items: center;
+    gap: .625rem;
+    padding: .4375rem .75rem .4375rem .625rem;
+    border-radius: var(--r-full);
+    background: rgba(255, 255, 255, .06);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12);
+    color: rgba(255, 255, 255, .78);
+    font-size: var(--t-xs);
+    white-space: nowrap;
+    transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
+  }
+  .hero-deal:hover { background: rgba(199, 237, 97, .14); color: #fff; }
+  .hero-deal-n { font-family: var(--font-display); font-weight: 800; font-size: var(--t-md); letter-spacing: -.03em; color: var(--lime); }
+
+  /* ---- the six category cards ---- */
+  .hcards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(.625rem, 1.1vw, 1rem);
+  }
+  .hcard {
+    position: relative;
+    display: block;
+    min-height: 208px;
+    padding: clamp(1.125rem, 1.8vw, 1.625rem);
+    border-radius: var(--r-card);
+    background: var(--cream);
+    color: var(--ink);
+    overflow: hidden;
+    isolation: isolate;
+    transition: transform var(--mid) var(--ease), box-shadow var(--mid) var(--ease);
+  }
+  .hcard:hover { color: var(--ink); transform: translateY(-3px); box-shadow: var(--shadow-leaf); }
+
+  .hcard-body { position: relative; z-index: 1; display: grid; justify-items: start; gap: .3125rem; padding-right: 38%; }
+  .hcard-k { font-size: var(--t-xs); font-weight: 600; color: var(--ember-500); }
+  .hcard-name {
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 1.7vw, 1.5rem);
+    font-weight: 800;
+    letter-spacing: -.035em;
+    line-height: 1.1;
+  }
+  .hcard-sub {
+    margin-top: .1875rem;
+    font-size: var(--t-sm);
+    line-height: 1.5;
+    color: var(--ink-3);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .hcard-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    margin-top: .875rem;
+    height: 40px;
+    padding-inline: 1.125rem;
+    border-radius: var(--r-full);
+    background: #fff;
+    box-shadow: var(--shadow-xs), inset 0 0 0 1px var(--line-2);
+    font-size: var(--t-sm);
+    font-weight: 700;
+    transition: background var(--fast) var(--ease), color var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
+  }
+  .hcard-cta svg { transition: transform var(--fast) var(--ease); }
+  .hcard:hover .hcard-cta { background: var(--lime); color: var(--lime-ink); box-shadow: inset 0 0 0 1px var(--lime); }
+  .hcard:hover .hcard-cta svg { transform: translateX(3px); }
+
+  /* the packshot bleeds off the right edge, multiplied into the cream */
+  .hcard-art {
+    position: absolute;
+    top: -9%;
+    bottom: -9%;
+    right: -3%;
+    width: 47%;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+  }
+  .hcard-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    transition: transform var(--slow) var(--ease-out);
+  }
+  .hcard:hover .hcard-art img { transform: scale(1.05); }
+
+  @media (max-width: 1100px) {
+    .hcards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 860px) {
+    .hero-head { grid-template-columns: 1fr; align-items: stretch; gap: 1.25rem; }
+    .hero-side { justify-items: start; gap: 1rem; }
+    .hero-sub { text-align: left; }
+    .hero-cta { justify-content: flex-start; }
+  }
+  @media (max-width: 640px) {
+    .hcards { grid-template-columns: 1fr; }
+    .hcard { min-height: 170px; }
+    .hcard-body { padding-right: 36%; }
+    .hcard-sub { -webkit-line-clamp: 3; }
+    .hero-cta .btn { flex: 1 1 0; white-space: nowrap; padding-inline: 1rem; font-size: var(--t-sm); }
+  }
+
+  /* ═══════════════════════════════════════════════════════════ categories */
+  /* the shops outside the licensed menu — the six cannabis categories lead
+     the page in the hero */
+  .cats {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: .5rem;
+  }
+  .cat {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    height: 100%;
+    padding: .4375rem .625rem .4375rem .4375rem;
+    border-radius: var(--r-md);
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1.5px var(--line-2);
+    color: var(--ink);
+    transition: box-shadow var(--fast) var(--ease);
+  }
+  .cat:hover { color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ember-900); }
+  .cat-img { flex: none; width: 40px; height: 40px; border-radius: var(--r-sm); background: #fff; overflow: hidden; }
+  .cat-img img { width: 100%; height: 100%; object-fit: contain; padding: 4px; mix-blend-mode: multiply; }
+  .cat-text { display: grid; min-width: 0; }
+  .cat-name { font-size: var(--t-xs); font-weight: 700; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cat-n { font-size: var(--t-3xs); color: var(--ink-3); }
+  @media (max-width: 1240px) { .cats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .cats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  /* ═════════════════════════════════════════════════════════════ shelves */
+  .shelf { padding-block: clamp(1.5rem, 3vw, 2.5rem) 0; }
+  .shelf-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: .875rem; }
+  .shelf-title-wrap { display: flex; align-items: center; gap: .75rem; min-width: 0; }
+  .shelf-ico {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--r-btn);
+    background: var(--ember-900);
+    color: #fff;
+  }
+  .shelf-title { font-family: var(--font-display); font-size: clamp(1.25rem, 2.4vw, 1.625rem); font-weight: 700; letter-spacing: -.025em; line-height: 1.1; }
+  .shelf-sub { font-size: var(--t-xs); color: var(--ink-3); margin-top: .1875rem; }
+  .shelf-head .btn { flex: none; }
+  .shelf-subs {
+    display: flex;
+    gap: .5rem;
+    margin-bottom: .75rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .shelf-subs::-webkit-scrollbar { display: none; }
+  .shelf-subs li { flex: none; }
+  .shelf-sub-tile {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .3125rem .75rem .3125rem .3125rem;
+    border-radius: var(--r-md);
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1.5px var(--line-2);
+    color: var(--ink);
+    transition: box-shadow var(--fast) var(--ease), background var(--fast) var(--ease);
+  }
+  .shelf-sub-tile:hover { color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ember-900); }
+  .shelf-sub-img { flex: none; width: 36px; height: 36px; border-radius: var(--r-sm); background: #fff; overflow: hidden; }
+  .shelf-sub-img img { width: 100%; height: 100%; object-fit: contain; padding: 3px; }
+  .shelf-sub-text { display: grid; }
+  .shelf-sub-name { font-size: var(--t-xs); font-weight: 700; white-space: nowrap; line-height: 1.25; }
+  .shelf-sub-n { font-size: var(--t-3xs); color: var(--ink-3); }
+  @media (max-width: 960px) { .shelf .pgrid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 720px) {
+    .shelf-sub { display: none; }
+    .shelf-subs { margin-inline: calc(-1 * var(--gut)); padding-inline: var(--gut); }
+    .shelf-head .btn { padding-inline: .75rem; }
+  }
+
+  /* ═════════════════════════════════════════════════════════════ promise */
+  .promise-strip { background: var(--ember-900); color: var(--ember-100); }
+  .promise-row { display: flex; }
+  .promise-row li {
+    display: inline-flex;
+    align-items: center;
+    gap: .625rem;
+    padding: 1.125rem 2.25rem;
+    font-size: var(--t-sm);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .promise-row :global(svg) { color: var(--ember-300); }
+
+  /* ═════════════════════════════════════════════════════ strain + effects */
+  .finder {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    padding: clamp(1.75rem, 5vw, 4rem);
+    border-radius: var(--r-2xl);
+    background: var(--dark);
+    color: #fff;
+  }
+  @media (max-width: 900px) { .finder { grid-template-columns: 1fr; } }
+
+  .strains li + li { border-top: 1px solid var(--line-3); }
+  .strain {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "sw name n go" "sw note n go";
+    align-items: center;
+    column-gap: 1rem;
+    padding: 1.125rem 0;
+    color: #fff;
+  }
+  .strain:hover { color: #fff; }
+  .strain .sw { grid-area: sw; width: 14px; height: 14px; box-shadow: 0 0 0 4px rgba(255, 255, 255, .08); }
+  .strain-name { grid-area: name; font-family: var(--font-display); font-weight: 700; font-size: clamp(1.25rem, 2.2vw, 1.625rem); letter-spacing: -.025em; line-height: 1.15; transition: transform var(--mid) var(--ease); }
+  .strain:hover .strain-name { transform: translateX(4px); }
+  .strain-note { grid-area: note; font-size: var(--t-xs); color: rgba(255, 255, 255, .55); margin-top: .125rem; }
+  .strain-n { grid-area: n; font-size: var(--t-xs); font-weight: 600; color: rgba(255, 255, 255, .55); }
+  .strain-go {
+    grid-area: go;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--r-btn);
+    border: 1px solid rgba(255, 255, 255, .2);
+    transition: background var(--fast) var(--ease), color var(--fast) var(--ease), border-color var(--fast) var(--ease);
+  }
+  .strain:hover .strain-go { background: #fff; color: var(--dark); border-color: #fff; }
+
+  .finder-fx { align-self: center; min-width: 0; }
+
+  .catslide { margin-inline: -.25rem; }
+  /* Always glides right → left in one row, even under reduced-motion (the
+     client asked for it); it is slow, pauses on hover, and never flashes. */
+  .catslide :global(.marquee-track) { animation: marquee 32s linear infinite !important; }
+  .catslide:hover :global(.marquee-track) { animation-play-state: paused !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .catslide { overflow: hidden !important; scroll-snap-type: none !important; }
+    .catslide .catslide-row[aria-hidden="true"] { display: flex !important; }
+  }
+  .catslide-row { display: flex; flex-wrap: nowrap; }
+  .catslide-row li { padding-inline: .375rem; }
+  .catslide-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 150px;
+    padding: .625rem .625rem .875rem;
+    border-radius: var(--r-lg);
+    background: rgba(255, 255, 255, .06);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1);
+    color: #fff;
+    text-align: center;
+    transition: background var(--fast) var(--ease);
+  }
+  .catslide-card:hover { color: #fff; background: rgba(255, 255, 255, .12); }
+  .catslide-img { display: block; width: 100%; aspect-ratio: 1; border-radius: var(--r-md); background: #fff; overflow: hidden; }
+  .catslide-img img { width: 100%; height: 100%; object-fit: contain; padding: 10%; mix-blend-mode: multiply; transition: transform var(--slow) var(--ease-out); }
+  .catslide-card:hover .catslide-img img { transform: scale(1.08); }
+  .catslide-name { margin-top: .625rem; font-family: var(--font-display); font-size: var(--t-sm); font-weight: 700; line-height: 1.2; }
+  .catslide-n { margin-top: .125rem; font-size: var(--t-3xs); color: rgba(255, 255, 255, .55); }
+
+  .fx-k { margin: 1.75rem 0 .75rem; font-size: var(--t-3xs); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--ember-200); }
+  .effects { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .eff {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .625rem 1.125rem;
+    border-radius: var(--r-full);
+    background: rgba(255, 255, 255, .07);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    color: #fff;
+    transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
+  }
+  .eff:hover { background: #fff; color: var(--dark); }
+  .eff-n { font-size: var(--t-2xs); color: rgba(255, 255, 255, .5); }
+  .eff:hover .eff-n { color: var(--ink-3); }
+
+  /* ═════════════════════════════════════════════════════════════════ deals */
+  .deals {
+    padding: clamp(1.25rem, 4vw, 3rem);
+    border-radius: var(--r-2xl);
+    background: var(--lemon-50);
+    box-shadow: inset 0 0 0 1px var(--lemon-100);
+  }
+  .deals-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem 3rem;
+    flex-wrap: wrap;
+    margin-bottom: clamp(1.25rem, 3vw, 2.25rem);
+  }
+  .deals-title { margin-top: .75rem; font-size: clamp(1.625rem, 3vw, 2.375rem); letter-spacing: -.03em; max-width: 18ch; }
+  .deals-sub { margin-top: .625rem; color: var(--ink-2); max-width: 52ch; }
+  .deals-side { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+  .deals-pct { font-size: clamp(3rem, 6vw, 5rem); line-height: .9; letter-spacing: -.06em; color: var(--lemon-600); }
+
+  /* ═══════════════════════════════════════════════════════════════ rails */
+  .rail-wrap { position: relative; }
+  .rail { --rail-w: clamp(230px, calc((100% - 3 * 1.25rem) / 4), 320px); }
+  .rail-nav { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1rem; }
+  @media (max-width: 680px) { .rail-nav { display: none; } }
+
+  /* ═══════════════════════════════════════════════════════════════════ why */
+  .why-sec { padding-top: .75rem; }
+  .why {
+    display: grid;
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.6fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
+  }
+  .why-head { position: sticky; top: calc(var(--header-h) + 2rem); }
+  .why-title { margin-block: 1rem; }
+  .why-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .why-item { position: relative; padding: 1.75rem 1.5rem 1.625rem; border-radius: var(--r-xl); background: var(--paper); }
+  .why-n { position: absolute; top: 1.5rem; right: 1.5rem; font-size: var(--t-2xs); font-weight: 700; color: var(--ink-4); }
+  .why-ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--r-btn); background: var(--ember-50); color: var(--ember-700); margin-bottom: 1.25rem; }
+  .why-item-title { font-size: var(--t-lg); letter-spacing: -.02em; margin-bottom: .5rem; }
+  .why-body { font-size: var(--t-sm); color: var(--ink-3); line-height: 1.6; }
+
+  .stats {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    padding-top: clamp(1.5rem, 3vw, 2.5rem);
+    border-top: 1px solid var(--line);
+  }
+  .stat-v { font-size: clamp(2rem, 4vw, 3.25rem); color: var(--ember-800); letter-spacing: -.045em; line-height: 1; }
+  .stat-n { font-variant-numeric: tabular-nums; }
+  .stat-l { font-size: var(--t-2xs); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin-top: .625rem; }
+  @media (max-width: 1000px) { .why { grid-template-columns: 1fr; } .why-head { position: static; } }
+  @media (max-width: 700px) { .stats { grid-template-columns: repeat(2, 1fr); row-gap: 1.75rem; } }
+  @media (max-width: 520px) { .why-grid { grid-template-columns: 1fr; } }
+
+  /* ═══════════════════════════════════════════════════════ product ribbon */
+  .pribbon { display: grid; gap: .75rem; padding-bottom: clamp(1.5rem, 2.8vw, 2.5rem); }
+  .pribbon-row { display: flex; }
+  .pribbon-row li { padding-inline: .5rem; }
+  .ptile {
+    display: flex;
+    align-items: center;
+    gap: .875rem;
+    width: 300px;
+    padding: .5rem 1rem .5rem .5rem;
+    border-radius: var(--r-lg);
+    background: var(--paper);
+    transition: box-shadow var(--mid) var(--ease), transform var(--mid) var(--ease);
+  }
+  .ptile:hover { color: inherit; box-shadow: var(--shadow); transform: translateY(-2px); }
+  .ptile-img { flex: none; width: 76px; height: 76px; border-radius: var(--r-md); background: var(--paper-2); overflow: hidden; }
+  .ptile-img img { width: 100%; height: 100%; object-fit: contain; padding: 8%; mix-blend-mode: multiply; }
+  .ptile-body { display: grid; gap: .125rem; min-width: 0; }
+  .ptile-brand { font-size: var(--t-3xs); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ptile-name { font-size: var(--t-sm); font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ptile-price { font-family: var(--font-display); font-size: var(--t-md); font-weight: 700; }
+  @media (max-width: 600px) { .ptile { width: 250px; } .ptile-img { width: 64px; height: 64px; } }
+
+  /* ═══════════════════════════════════════════════════════════════ reviews */
+  .revs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .rev { display: flex; flex-direction: column; gap: 1.25rem; margin: 0; padding: 1.75rem; border-radius: var(--r-xl); background: var(--paper); }
+  .rev-text { margin: 0; font-size: var(--t-md); line-height: 1.6; color: var(--ink); font-weight: 500; }
+  .rev-foot { display: flex; align-items: center; gap: .75rem; margin-top: auto; padding-top: 1.25rem; border-top: 1px solid var(--line-2); }
+  .rev-av { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--ember-100); color: var(--ember-800); font-weight: 800; }
+  .rev-name { display: block; font-size: var(--t-sm); font-weight: 700; line-height: 1.2; }
+  .rev-place { display: block; font-size: var(--t-2xs); color: var(--ink-3); margin-top: .125rem; }
+  .rev-ok { display: inline-flex; align-items: center; gap: .3125rem; margin-left: auto; padding: .25rem .625rem; border-radius: var(--r-full); background: var(--ember-50); font-size: var(--t-3xs); font-weight: 700; color: var(--ember-700); white-space: nowrap; }
+  @media (max-width: 900px) { .revs { grid-template-columns: 1fr; } }
+
+  /* ═══════════════════════════════════════════════════════════════ journal */
+  .posts { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-rows: auto auto; gap: 1rem; }
+  .post { display: grid; grid-template-columns: 180px minmax(0, 1fr); border-radius: var(--r-xl); background: var(--paper); overflow: hidden; transition: box-shadow var(--mid) var(--ease); }
+  .post:hover { color: inherit; box-shadow: var(--shadow); }
+  .post-lead { grid-row: 1 / span 2; grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .post-img { background: var(--paper-2); overflow: hidden; min-height: 100%; }
+  .post-lead .post-img { aspect-ratio: 16 / 9; }
+  .post-img img { width: 100%; height: 100%; object-fit: contain; padding: 14%; mix-blend-mode: multiply; transition: transform var(--slow) var(--ease-out); }
+  .post:hover .post-img img { transform: scale(1.05); }
+  .post-body { padding: 1.5rem; display: flex; flex-direction: column; gap: .5rem; }
+  .post-meta { font-size: var(--t-2xs); font-weight: 600; color: var(--ember-600); }
+  .post-title { font-size: var(--t-lg); line-height: 1.25; letter-spacing: -.02em; }
+  .post-lead .post-title { font-size: clamp(1.375rem, 2.4vw, 1.875rem); }
+  .post-ex { font-size: var(--t-sm); color: var(--ink-3); line-height: 1.55; }
+  .post-cta { margin-top: auto; padding-top: .5rem; align-self: flex-start; font-size: var(--t-xs); }
+  @media (max-width: 900px) {
+    .posts { grid-template-columns: 1fr; }
+    .post-lead { grid-row: auto; }
+  }
+  @media (max-width: 520px) { .post { grid-template-columns: 1fr; } .post-img { aspect-ratio: 16 / 9; } }
+
+  /* ════════════════════════════════════════════════════════════ compliance */
+  .compliance-sec { padding-bottom: 1rem; }
+  .compliance {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.125rem 1.5rem;
+    border-radius: var(--r-xl);
+    background: var(--paper-2);
+  }
+  .compliance-ico { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: var(--r-btn); background: var(--paper); color: var(--ember-700); }
+  .compliance-title { font-weight: 700; font-size: var(--t-sm); }
+  .compliance-text { font-size: var(--t-xs); color: var(--ink-3); margin-top: .125rem; max-width: 90ch; }
+  .compliance-cta { margin-left: auto; flex: none; font-size: var(--t-xs); }
+  @media (max-width: 640px) { .compliance { flex-wrap: wrap; } .compliance-cta { margin-left: 0; } }
+</style>

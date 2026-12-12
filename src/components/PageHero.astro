@@ -1,0 +1,91 @@
+---
+/**
+ * Page hero — the airy, rounded header every content page opens with.
+ *
+ *   eyebrow · big bold title · lede        [aside slot]
+ *   [actions slot]
+ *
+ * `tone="forest"` sets it on the deep forest panel with light text;
+ * `tone="bone"` (default) sits on a soft paper-2 panel with a faint green glow.
+ * `centered` stacks everything in one centred column (404, journal).
+ */
+interface Props {
+  eyebrow?: string;
+  title: string;
+  sub?: string;
+  tone?: 'bone' | 'forest' | 'white';
+  centered?: boolean;
+}
+
+const { eyebrow, title, sub, tone = 'bone', centered = false } = Astro.props;
+const hasAside = Astro.slots.has('aside');
+const hasActions = Astro.slots.has('actions');
+---
+
+<header class="wrap phero-wrap">
+  <div class:list={['phero', `phero-${tone}`, centered && 'phero-center', hasAside && 'phero-split']}>
+    <span class="phero-glow" aria-hidden="true"></span>
+    <div class="phero-copy">
+      {eyebrow && <p class:list={['eyebrow', tone === 'forest' && 'eyebrow-light']}>{eyebrow}</p>}
+      <h1 class="h1 phero-title">{title}</h1>
+      {sub && <p class="phero-sub">{sub}</p>}
+      {hasActions && <div class="phero-actions"><slot name="actions" /></div>}
+    </div>
+    {hasAside && <div class="phero-aside"><slot name="aside" /></div>}
+  </div>
+</header>
+
+<style>
+  .phero-wrap { padding-top: .25rem; }
+  .phero {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    display: grid;
+    gap: 2rem clamp(2rem, 5vw, 4rem);
+    padding: clamp(2rem, 5.5vw, 4.5rem) clamp(1.5rem, 5vw, 4.5rem);
+    border-radius: var(--r-2xl);
+  }
+  .phero-split { grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr); align-items: end; }
+
+  .phero-bone { background: var(--paper-2); }
+  .phero-white { background: var(--paper); box-shadow: var(--shadow-xs); }
+  .phero-forest { background: var(--dark); color: #fff; }
+
+  /* A soft blurred disc in the top-right corner — the only decoration. */
+  .phero-glow {
+    position: absolute;
+    z-index: -1;
+    top: -30%;
+    right: -12%;
+    width: min(620px, 70%);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--ember-100), transparent);
+    opacity: .9;
+    pointer-events: none;
+  }
+  .phero-forest .phero-glow { background: radial-gradient(closest-side, rgba(91, 138, 108, .45), transparent); }
+  .phero-white .phero-glow { background: radial-gradient(closest-side, var(--lemon-50), transparent); }
+
+  .phero-title { margin-top: 1rem; max-width: 18ch; }
+  .phero-sub {
+    margin-top: 1.125rem;
+    max-width: 58ch;
+    font-size: clamp(1rem, 1.3vw, 1.125rem);
+    line-height: 1.65;
+    color: var(--ink-2);
+  }
+  .phero-forest .phero-sub { color: rgba(255, 255, 255, .7); }
+  .phero-actions { display: flex; flex-wrap: wrap; gap: .625rem; margin-top: 1.75rem; }
+
+  .phero-center { justify-items: center; text-align: center; }
+  .phero-center .phero-copy { display: flex; flex-direction: column; align-items: center; }
+  .phero-center .phero-title { max-width: 20ch; }
+  .phero-center .phero-actions { justify-content: center; }
+  .phero-center .phero-glow { right: auto; left: 50%; transform: translateX(-50%); top: -60%; }
+
+  @media (max-width: 860px) {
+    .phero-split { grid-template-columns: 1fr; align-items: start; }
+  }
+</style>

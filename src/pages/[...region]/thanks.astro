@@ -1,0 +1,56 @@
+---
+/**
+ * /thanks — landing page for the forms endpoint's no-JavaScript fallback.
+ *
+ * Every form on the site submits over fetch and shows its success in-page, so
+ * a person with JavaScript never sees this. Without JavaScript the browser
+ * does a native POST to forms.mails.click, which then redirects to the
+ * `_redirect` the form carried — or, if that hidden field was never filled in
+ * (it is set onMount, which needs JavaScript), to `${origin}/thanks`. This
+ * page exists so that visitor lands on a confirmation instead of a 404.
+ */
+import { getRegion, regionPaths } from '../../config/regions';
+import { useTranslations } from '../../i18n';
+import Base from '../../layouts/Base.astro';
+import { href } from '../../lib/format';
+
+export function getStaticPaths() { return regionPaths(); }
+
+const region = getRegion(Astro.params.region);
+const t = useTranslations(region.lang);
+---
+<Base region={region} title={t('contact.sent')} description={t('contact.sent')} path="thanks" noindex>
+  <section class="wrap section-tight thanks">
+    <span class="thanks-ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m4 12 5 5L20 6"/>
+    </svg></span>
+    <h1 class="h3">{t('contact.sent')}</h1>
+    <a class="btn btn-lg" href={href(region, 'shop')}>{t('cart.emptyCta')}</a>
+  </section>
+</Base>
+<style>
+  .thanks {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    margin-block: clamp(1.5rem, 4vw, 3rem);
+    padding: clamp(2.5rem, 8vw, 5rem) 1.5rem;
+    border-radius: var(--r-2xl);
+    background: var(--paper);
+    text-align: center;
+  }
+  .thanks-ico {
+    display: grid;
+    place-items: center;
+    width: 76px;
+    height: 76px;
+    margin-bottom: .5rem;
+    border-radius: var(--r-btn);
+    background: var(--ember-700);
+    color: #fff;
+    box-shadow: 0 0 0 10px var(--ember-50);
+  }
+  .thanks h1 { font-size: clamp(1.625rem, 3.5vw, 2.25rem); letter-spacing: -.03em; }
+  .thanks .btn { margin-top: .75rem; }
+</style>

@@ -1,0 +1,75 @@
+---
+/**
+ * Subcategory archive — /category/<shop>/<subcategory>.
+ *
+ * A product "belongs" here when this is its home subcategory OR it carries the
+ * slug as a tag (seeds sit in Feminized and are tagged High THC, Haze …), so
+ * both kinds of listing get a real page with real counts.
+ */
+import { DEFAULT_REGION, REGIONS, getRegion, url } from '../../../../config/regions';
+import { useTranslations } from '../../../../i18n';
+import { byCategory, bySubcategory, categoryImage, productsFor } from '../../../../data/products';
+import { CATEGORIES, CATEGORY_BY_ID, SUBCATEGORY_BY_SLUG, tx } from '../../../../data/taxonomy';
+import categoryCopy from '../../../../data/category-copy.json';
+import Base from '../../../../layouts/Base.astro';
+import ShopLayout from '../../../../components/ShopLayout.astro';
+
+export function getStaticPaths() {
+  const paths = [];
+  for (const r of REGIONS) {
+    for (const c of CATEGORIES) {
+      for (const s of c.subcategories) {
+        // the category root doubles as a subcategory only where the taxonomy says so
+        if (s.slug === c.slug) continue;
+        paths.push({
+          params: { region: r.code === DEFAULT_REGION.code ? undefined : r.code, slug: c.slug, sub: s.slug },
+          props: { categoryId: c.id, subSlug: s.slug },
+        });
+      }
+    }
+  }
+  return paths;
+}
+
+const { categoryId, subSlug } = Astro.props;
+const region = getRegion(Astro.params.region);
+const t = useTranslations(region.lang);
+const lang = region.lang;
+const category = CATEGORY_BY_ID.get(categoryId)!;
+const subcategory = SUBCATEGORY_BY_SLUG.get(subSlug)!;
+
+const pool = byCategory(productsFor(region), categoryId);
+const products = bySubcategory(pool, subSlug);
+
+const catName = tx(category.name, lang);
+const name = tx(subcategory.name, lang);
+const COPY = categoryCopy as Record<string, { name: string; description: string; size: number }>;
+const intro = COPY[subSlug]?.description;
+const blurb = `${name} · ${catName}`;
+const image = products[0]?.image ?? categoryImage(categoryId);
+---
+
+<Base
+  region={region}
+  title={`${name} — ${catName}`}
+  description={intro ? intro.slice(0, 300) : `${blurb}. ${tx(category.blurb, lang)}`}
+  path={`category/${category.slug}/${subSlug}`}
+  image={image}
+>
+  <ShopLayout
+    region={region}
+    title={name}
+    sub={tx(category.blurb, lang)}
+    intro={intro}
+    products={products}
+    siblingPool={pool}
+    lockCategory={categoryId}
+    lockSubcategory={subSlug}
+    heroImage={image}
+    crumbs={[
+      { label: t('nav.shop'), href: url(region, 'shop') },
+      { label: catName, href: url(region, `category/${category.slug}`) },
+      { label: name },
+    ]}
+  />
+</Base>

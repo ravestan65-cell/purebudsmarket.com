@@ -1,0 +1,36 @@
+---
+import { getRegion, regionPaths } from '../../config/regions';
+import { dictSubset, useTranslations } from '../../i18n';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import AccountPanel from '../../components/svelte/AccountPanel.svelte';
+
+export function getStaticPaths() { return regionPaths(); }
+
+const region = getRegion(Astro.params.region);
+const t = useTranslations(region.lang);
+const dict = dictSubset(region.lang, ['account.', 'common.', 'confirm.orderNumber', 'confirm.orderDate',
+  'checkout.delivery', 'checkout.billing', 'checkout.sameAddress', 'checkout.ageConfirmBody']);
+const regionInfo = {
+  code: region.code, prefix: region.prefix, locale: region.locale, currency: region.currency, symbol: region.symbol,
+  symbolPosition: region.symbolPosition, rate: region.rate, freeShipping: region.freeShipping,
+  shippingFee: region.shippingFee, tax: region.tax, minAge: region.minAge,
+  deliveryMin: region.delivery[0], deliveryMax: region.delivery[1],
+};
+---
+<Base region={region} title={t('account.title')} description={t('account.title')} path="account" noindex>
+  <div class="wrap"><Breadcrumbs region={region} items={[{ label: t('account.title') }]} /></div>
+  <header class="pband">
+    <div class="wrap">
+      <p class="eyebrow">{t('nav.account')}</p>
+      <h1 class="h1">{t('account.title')}</h1>
+    </div>
+  </header>
+  <section class="wrap section-tight">
+    <AccountPanel client:load region={regionInfo} dict={dict} />
+  </section>
+</Base>
+<style>
+  .pband { padding-block: clamp(1rem, 3vw, 2rem) clamp(.5rem, 1.5vw, 1rem); }
+  .pband h1 { margin-top: .75rem; font-size: clamp(2.25rem, 5vw, 3.75rem); }
+</style>

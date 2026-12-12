@@ -1,0 +1,199 @@
+---
+import { getRegion, regionPaths, url } from '../../config/regions';
+import { formatLocal, useTranslations } from '../../i18n';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Icon from '../../components/Icon.astro';
+import PageHero from '../../components/PageHero.astro';
+import { SUPPORT_PHONE, SUPPORT_PHONE_TEL } from '../../config/contact';
+import { DELIVERY_OPTIONS } from '../../config/delivery';
+import { PAYMENT_METHODS } from '../../config/payment-methods';
+
+export function getStaticPaths() { return regionPaths(); }
+
+const region = getRegion(Astro.params.region);
+const t = useTranslations(region.lang);
+
+const steps = [
+  { icon: 'shield', t: 'Confirm your age', b: `You must be ${region.minAge} or older. The gate on entry is a first check; we verify again at checkout and, where required, on delivery.` },
+  { icon: 'search', t: 'Find your product', b: 'Filter by category, strain type, effect, flavour, potency or brand. Every listing shows THC and CBD figures from the batch certificate.' },
+  { icon: 'flask', t: 'Check the certificate', b: 'Open the lab results tab on any product page. If the batch number on the certificate does not match the packaging you receive, contact us.' },
+  { icon: 'cart', t: 'Add to cart', b: `Free shipping applies above ${formatLocal(region.freeShipping, region)}. Prices show in euros with VAT already included — nothing is added at checkout.` },
+  { icon: 'card', t: 'Pay securely', b: 'SEPA bank transfer or cryptocurrency. We email the payment details after you order, so no card data ever touches our servers.' },
+  { icon: 'truck', t: 'Track your parcel', b: `Dispatched within one working day and delivered in ${region.delivery[0]}–${region.delivery[1]} working days, in plain odour-sealed packaging with no branding outside.` },
+];
+
+const faqs = [
+  { q: 'Can I change an order after placing it?', a: 'Yes, until it is packed. Email info@purebudsmarket.com with your order number as soon as possible.' },
+  { q: 'What if my parcel is stopped at customs?', a: 'We prepare the paperwork for every cross-border shipment. If a parcel is detained, contact us and we will work through it with you — see the compliance policy for how refunds are handled.' },
+  { q: 'Do you ship to every address in my country?', a: 'Our assortment and delivery areas differ per market. The compliance page lists exactly what we ship where, and checkout blocks anything we cannot lawfully deliver to your address.' },
+];
+
+const payIcon: Record<string, string> = { btc: 'globe', bank: 'building', apple: 'card', google: 'card' };
+---
+<Base region={region} title={t('nav.howToOrder')} description={steps[0].b} path="how-to-order">
+  <div class="wrap"><Breadcrumbs region={region} items={[{ label: t('nav.howToOrder') }]} /></div>
+
+  <PageHero eyebrow={t('nav.help')} title={t('nav.howToOrder')} sub="Six steps from browsing to a tracked parcel at your door, with the compliance checks we run at each stage.">
+    <Fragment slot="actions">
+      <a class="btn btn-lg" href={url(region, 'shop')}>{t('nav.shopAll')} <Icon name="arrowRight" size={16} /></a>
+    </Fragment>
+    <div slot="aside" class="hofacts">
+      <div class="hofact"><span class="hofact-v">{steps.length}</span><span class="hofact-l">simple steps</span></div>
+      <div class="hofact"><span class="hofact-v">{region.delivery[0]}–{region.delivery[1]}d</span><span class="hofact-l">{t('product.deliveryEst')}</span></div>
+    </div>
+  </PageHero>
+
+  <!-- numbered steps: rounded cards with big bold numerals -->
+  <section class="wrap section-tight">
+    <ol class="hosteps">
+      {steps.map((s, i) => (
+        <li class="hostep">
+          <div class="hostep-top">
+            <span class="hostep-n">{String(i + 1).padStart(2, '0')}</span>
+            <span class="hostep-ico"><Icon name={s.icon} size={20} /></span>
+          </div>
+          <h2 class="h4 hostep-t">{s.t}</h2>
+          <p class="hostep-b">{s.b}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- delivery options + payment methods -->
+  <section class="wrap section-tight hodata">
+    <div class="hocard">
+      <p class="eyebrow">{t('nav.shipping')}</p>
+      <h2 class="h3 hodata-t">{t('ship.optionsTitle')}</h2>
+      <ul class="hoship">
+        {DELIVERY_OPTIONS.map((o) => (
+          <li class="hoship-i">
+            <span class="hoship-ico"><Icon name="truck" size={18} /></span>
+            <span class="hoship-b">
+              <strong>{t(o.labelKey)}</strong>
+              <span>{t(o.noteKey)}</span>
+            </span>
+            <span class:list={['hoship-p', o.cost === 0 && 'hoship-free']}>{o.cost === 0 ? t('common.free') : formatLocal(o.cost, region)}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="tiny muted hodata-n">{t('ship.freeSelected')}</p>
+    </div>
+
+    <div class="hocard">
+      <p class="eyebrow">{t('pay.method')}</p>
+      <h2 class="h3 hodata-t">{t('pay.accepted')}</h2>
+      <ul class="hopay">
+        {PAYMENT_METHODS.map((m) => (
+          <li class="hopay-c">
+            <span class="hopay-ico"><Icon name={payIcon[m.icon] ?? 'card'} size={20} /></span>
+            <span class="hopay-l">{t(m.labelKey)}</span>
+            <span class="hopay-n">{t(m.noteKey)}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="tiny muted hodata-n">{t('pay.gatewayNote')}</p>
+    </div>
+  </section>
+
+  <!-- questions + help -->
+  <section class="wrap section-tight hogrid">
+    <div>
+      <p class="eyebrow">{t('nav.help')}</p>
+      <h2 class="h2 hoq-h">{t('faq.title')}</h2>
+      <dl class="hoq">
+        {faqs.map((f) => (
+          <div class="hoq-i">
+            <dt>{f.q}</dt>
+            <dd>{f.a}</dd>
+          </div>
+        ))}
+      </dl>
+      <a class="link-arrow hoq-all" href={url(region, 'faq')}>{t('common.viewAll')} <Icon name="arrowRight" size={14} /></a>
+    </div>
+    <aside class="hoside">
+      <div class="hoside-i">
+        <span class="hoside-ico"><Icon name="shield" size={20} /></span>
+        <p class="hoside-h">{t('nav.shipping')}</p>
+        <p class="small muted">{region.legalNote}</p>
+        <a class="link-arrow hoside-c" href={url(region, 'legal/compliance')}>
+          {t('nav.compliance')} <Icon name="arrowRight" size={14} />
+        </a>
+      </div>
+      <div class="hoside-i hoside-dark">
+        <span class="hoside-ico"><Icon name="chat" size={20} /></span>
+        <p class="hoside-h">{t('common.needHelp')}</p>
+        <p class="small hoside-sub">{t('common.talkToUs')}</p>
+        <a class="btn btn-light btn-block hoside-c" href={url(region, 'contact')}>{t('contact.title')}</a>
+        <!-- Under the contact button, not instead of it: the form suits a long
+             question, the number suits an urgent one. -->
+        <p class="small hoside-tel">
+          <Icon name="phone" size={14} />
+          <a href={`tel:${SUPPORT_PHONE_TEL}`}>{SUPPORT_PHONE}</a>
+        </p>
+      </div>
+    </aside>
+  </section>
+</Base>
+
+<style>
+  .hofacts { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+  .hofact { display: grid; gap: .375rem; padding: 1.25rem 1.375rem; border-radius: var(--r-xl); background: var(--paper); box-shadow: var(--shadow-sm); }
+  .hofact-v { font-family: var(--font-display); font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 800; letter-spacing: -.045em; line-height: 1; color: var(--ember-700); }
+  .hofact-l { font-size: var(--t-xs); color: var(--ink-3); }
+
+  .hosteps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; counter-reset: none; }
+  .hostep { display: flex; flex-direction: column; gap: .5rem; padding: clamp(1.5rem, 3vw, 2.25rem); border-radius: var(--r-2xl); background: var(--paper); transition: box-shadow var(--mid) var(--ease), transform var(--mid) var(--ease); }
+  .hostep:hover { box-shadow: var(--shadow); transform: translateY(-3px); }
+  .hostep:first-child { background: var(--dark); color: #fff; }
+  .hostep-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1.5rem; }
+  .hostep-n { font-family: var(--font-display); font-size: clamp(3.25rem, 6vw, 4.75rem); font-weight: 800; letter-spacing: -.06em; line-height: .85; color: var(--ember-200); }
+  .hostep:first-child .hostep-n { color: var(--ember-300); }
+  .hostep-ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--r-btn); background: var(--ember-50); color: var(--ember-700); }
+  .hostep:first-child .hostep-ico { background: rgba(255, 255, 255, .1); color: var(--ember-200); }
+  .hostep-t { letter-spacing: -.02em; }
+  .hostep-b { font-size: var(--t-sm); color: var(--ink-3); line-height: 1.6; }
+  .hostep:first-child .hostep-b { color: rgba(255, 255, 255, .7); }
+  @media (max-width: 960px) { .hosteps { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .hosteps { grid-template-columns: 1fr; } }
+
+  .hodata { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1rem; align-items: stretch; }
+  .hocard { padding: clamp(1.5rem, 3vw, 2.25rem); border-radius: var(--r-2xl); background: var(--paper); }
+  .hodata-t { margin: .625rem 0 1.25rem; }
+  .hodata-n { margin-top: 1rem; }
+  .hoship { display: grid; gap: .5rem; }
+  .hoship-i { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.125rem; border-radius: var(--r-lg); background: var(--paper-2); }
+  .hoship-ico { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: var(--r-btn); background: var(--paper); color: var(--ember-700); }
+  .hoship-b { display: grid; gap: .125rem; min-width: 0; flex: 1; }
+  .hoship-b strong { font-size: var(--t-sm); font-weight: 700; }
+  .hoship-b span { font-size: var(--t-xs); color: var(--ink-3); }
+  .hoship-p { font-family: var(--font-display); font-weight: 800; font-size: var(--t-md); white-space: nowrap; }
+  .hoship-free { padding: .25rem .75rem; border-radius: var(--r-full); background: var(--ember-800); color: #fff; font-size: var(--t-xs); }
+  .hopay { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .5rem; }
+  .hopay-c { display: flex; flex-direction: column; gap: .375rem; padding: 1.125rem; border-radius: var(--r-lg); background: var(--paper-2); }
+  .hopay-ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-btn); background: var(--paper); color: var(--ember-700); margin-bottom: .75rem; }
+  .hopay-l { font-family: var(--font-display); font-weight: 700; font-size: var(--t-base); letter-spacing: -.015em; }
+  .hopay-n { font-size: var(--t-xs); color: var(--ink-3); line-height: 1.5; }
+  @media (max-width: 860px) { .hodata { grid-template-columns: 1fr; } }
+
+  .hogrid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
+  @media (max-width: 860px) { .hogrid { grid-template-columns: 1fr; } }
+  .hoq-h { margin: .625rem 0 1.5rem; }
+  .hoq { display: grid; gap: .625rem; }
+  .hoq-i { padding: 1.375rem 1.5rem; border-radius: var(--r-lg); background: var(--paper); }
+  .hoq dt { font-family: var(--font-display); font-weight: 700; font-size: var(--t-md); letter-spacing: -.015em; margin-bottom: .375rem; }
+  .hoq dd { margin: 0; font-size: var(--t-sm); color: var(--ink-3); line-height: 1.65; }
+  .hoq-all { margin-top: 1.25rem; }
+
+  .hoside { display: grid; gap: 1rem; }
+  .hoside-i { padding: 1.5rem; border-radius: var(--r-xl); background: var(--paper); }
+  .hoside-ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-btn); background: var(--ember-50); color: var(--ember-700); margin-bottom: 1rem; }
+  .hoside-h { font-family: var(--font-display); font-weight: 700; font-size: var(--t-lg); letter-spacing: -.02em; margin-bottom: .375rem; }
+  .hoside-c { margin-top: 1rem; }
+  .hoside-dark { background: var(--dark); color: #fff; }
+  .hoside-dark .hoside-ico { background: rgba(255, 255, 255, .1); color: var(--ember-200); }
+  .hoside-sub { color: rgba(255, 255, 255, .65); }
+  .hoside-tel { display: flex; align-items: center; justify-content: center; gap: .375rem; margin-top: .75rem; color: rgba(255, 255, 255, .6); }
+  .hoside-tel a { font-weight: 700; color: #fff; }
+  .hoside-tel a:hover { color: var(--ember-200); }
+</style>

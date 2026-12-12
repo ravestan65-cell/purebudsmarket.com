@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 196 56" width="196" height="56" role="img" aria-label="SEPA bank transfer">
+  <rect width="196" height="56" rx="12" fill="#10298e"/>
+  <g transform="translate(13 15)" fill="#fff">
+    <path d="M13 1 1.6 7.1a1 1 0 0 0-.6.9v1.3a.8.8 0 0 0 .8.8h22.4a.8.8 0 0 0 .8-.8V8a1 1 0 0 0-.6-.9L13 1Zm0 2.4 7.6 4.1H5.4L13 3.4Z"/>
+    <path d="M3.6 12.2h3.1v9.2H3.6v-9.2Zm7.8 0h3.1v9.2h-3.1v-9.2Zm7.8 0h3.1v9.2h-3.1v-9.2ZM1.4 23.3h23.2a.8.8 0 0 1 .8.8v1.6a.8.8 0 0 1-.8.8H1.4a.8.8 0 0 1-.8-.8v-1.6a.8.8 0 0 1 .8-.8Z"/>
+  </g>
+  <text x="123" y="36" text-anchor="middle" fill="#fff"
+        font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif"
+        font-size="22" font-weight="800" letter-spacing="-0.4">SEPA</text>
+</svg>

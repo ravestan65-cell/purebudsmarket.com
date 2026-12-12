@@ -1,0 +1,35 @@
+---
+import { getRegion, regionPaths } from '../../config/regions';
+import { dictSubset, useTranslations } from '../../i18n';
+import Base from '../../layouts/Base.astro';
+import OrderConfirm from '../../components/svelte/OrderConfirm.svelte';
+
+export function getStaticPaths() { return regionPaths(); }
+
+const region = getRegion(Astro.params.region);
+const t = useTranslations(region.lang);
+const dict = dictSubset(region.lang, ['confirm.', 'cart.empty', 'cart.emptyBody', 'cart.emptyCta',
+  'common.loading', 'common.total', 'checkout.shippingMethod']);
+const regionInfo = {
+  code: region.code, prefix: region.prefix, locale: region.locale, currency: region.currency,
+  symbol: region.symbol, symbolPosition: region.symbolPosition, rate: region.rate,
+  freeShipping: region.freeShipping, shippingFee: region.shippingFee, tax: region.tax,
+  minAge: region.minAge, deliveryMin: region.delivery[0], deliveryMax: region.delivery[1],
+};
+---
+<Base region={region} title={t('confirm.title')} description={t('confirm.next')} path="order-confirmation" noindex>
+  <header class="pband">
+    <div class="wrap">
+      <p class="eyebrow">{t('common.checkout')}</p>
+      <p class="pband-note">{region.currency} · {region.delivery[0]}–{region.delivery[1]} d</p>
+    </div>
+  </header>
+  <section class="wrap section-tight">
+    <OrderConfirm client:load region={regionInfo} dict={dict} />
+  </section>
+</Base>
+<style>
+  .pband { padding-block: clamp(1.25rem, 3vw, 2rem) 0; }
+  .pband .wrap { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .pband-note { font-size: var(--t-2xs); font-weight: 600; color: var(--ink-3); padding: .3125rem .75rem; border-radius: var(--r-full); background: var(--paper); }
+</style>

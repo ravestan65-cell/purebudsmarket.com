@@ -1,0 +1,161 @@
+---
+import { getRegion, regionPaths, url } from '../../config/regions';
+import { dictSubset, useTranslations } from '../../i18n';
+import { WHOLESALE, L, LA } from '../../data/content';
+import { categoryImage, PRODUCTS } from '../../data/products';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Icon from '../../components/Icon.astro';
+import PageHero from '../../components/PageHero.astro';
+import ContactForm from '../../components/svelte/ContactForm.svelte';
+
+export function getStaticPaths() { return regionPaths(); }
+
+const region = getRegion(Astro.params.region);
+const t = useTranslations(region.lang);
+const lang = region.lang;
+const dict = dictSubset(lang, ['contact.', 'common.', 'form.', 'confirm.orderNumber']);
+const icons = ['package', 'flask', 'truck', 'shield', 'card', 'chat'];
+// v3 carries no hero artwork; the import stays so the data layer is untouched.
+void categoryImage;
+---
+<Base region={region} title={t('wholesale.title')} description={L(WHOLESALE.intro, lang) || t('wholesale.sub')} path="wholesale">
+  <div class="wrap"><Breadcrumbs region={region} items={[{ label: t('nav.wholesale') }]} /></div>
+
+  <PageHero eyebrow="B2B" title={L(WHOLESALE.hero, lang) || t('wholesale.title')} sub={L(WHOLESALE.intro, lang) || t('wholesale.sub')} tone="forest">
+    <Fragment slot="actions">
+      <a class="btn btn-light btn-lg" href="#apply">{t('common.submit')} <Icon name="arrowRight" size={16} /></a>
+      <a class="btn btn-onDark btn-lg" href={url(region, 'lab-reports')}>{t('nav.labReports')}</a>
+    </Fragment>
+    <ul slot="aside" class="whero-facts">
+      <li><span class="whero-v">{PRODUCTS.length}+</span><span class="whero-l">SKUs</span></li>
+      <li><span class="whero-v">128</span><span class="whero-l">brands</span></li>
+      <li><span class="whero-v">COA</span><span class="whero-l">with every shipment</span></li>
+    </ul>
+  </PageHero>
+
+  <!-- benefits -->
+  <section class="wrap section-tight">
+    <SectionHead eyebrow={t('nav.wholesale')} title={t('home.whyTitle')} sub={t('wholesale.sub')} />
+    <div class="wben">
+      {WHOLESALE.benefits.map((b, i) => (
+        <div class="wb">
+          <span class="wb-ico"><Icon name={icons[i % icons.length]} size={20} /></span>
+          <h3 class="h4 wb-t">{L(b.title, lang)}</h3>
+          <p class="wb-b">{L(b.text, lang)}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- tiers -->
+  <section class="wrap section-tight">
+    <SectionHead eyebrow="Pricing" title="Pricing tiers" />
+    <div class="wtiers">
+      {WHOLESALE.tiers.map((tier, i) => (
+        <div class:list={['wtier', i === 1 && 'wtier-hi']}>
+          <div class="wtier-head">
+            <p class="wtier-n">{tier.name}</p>
+            {i === 1 && <span class="badge badge-sale">Most popular</span>}
+          </div>
+          <p class="wtier-d">{tier.discount}</p>
+          <p class="wtier-m">Minimum order {tier.minOrder}</p>
+          <ul class="wtier-f">
+            {LA(tier.features, lang).map((f) => (
+              <li><span class="wtier-tick"><Icon name="check" size={12} stroke={2.4} /></span> {f}</li>
+            ))}
+          </ul>
+          <a class:list={['btn btn-block', i === 1 ? 'btn-light' : 'btn-outline']} href="#apply">{t('common.submit')}</a>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- steps + form -->
+  <section class="wrap wlayout section-tight">
+    <div class="wmain">
+      <SectionHead eyebrow={t('nav.howToOrder')} title={t('nav.howToOrder')} />
+      <ol class="wsteps">
+        {WHOLESALE.steps.map((s, i) => (
+          <li class="wstep">
+            <span class="wstep-n">{i + 1}</span>
+            <div>
+              <h3 class="h4 wstep-t">{L(s.title, lang)}</h3>
+              <p class="wstep-b">{L(s.text, lang)}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <aside class="wside" id="apply">
+      <div class="wapply">
+        <p class="eyebrow">{t('nav.wholesale')}</p>
+        <h2 class="h2 wapply-t">{t('contact.formTitle')}</h2>
+        <ul class="wapply-l">
+          <li><Icon name="check" size={14} stroke={2.2} /> {t('product.coaNote')}</li>
+          <li><Icon name="check" size={14} stroke={2.2} /> {t('product.discreet')}</li>
+          <li><Icon name="check" size={14} stroke={2.2} /> {t('announce.support')}</li>
+        </ul>
+        <!-- `formName` labels the notification email, so a trade enquiry is
+             distinguishable from a general one in the same inbox. -->
+        <ContactForm client:visible dict={dict} formName="Wholesale enquiry"
+                     subjects={[t('contact.subjectWholesale'), t('contact.subjectProduct'), t('contact.subjectOther')]} />
+      </div>
+    </aside>
+  </section>
+</Base>
+
+<style>
+  .whero-facts { display: grid; gap: .625rem; }
+  .whero-facts li { display: flex; align-items: baseline; gap: .75rem; padding: 1rem 1.25rem; border-radius: var(--r-lg); background: rgba(255, 255, 255, .07); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+  .whero-v { font-family: var(--font-display); font-size: 1.625rem; font-weight: 800; letter-spacing: -.035em; color: #fff; }
+  .whero-l { font-size: var(--t-sm); color: rgba(255, 255, 255, .65); }
+
+  .wben { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .wb { padding: 1.75rem 1.5rem; border-radius: var(--r-xl); background: var(--paper); }
+  .wb-ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--r-btn); background: var(--ember-50); color: var(--ember-700); margin-bottom: 1.25rem; }
+  .wb-t { margin-bottom: .5rem; letter-spacing: -.02em; }
+  .wb-b { font-size: var(--t-sm); color: var(--ink-3); line-height: 1.6; }
+
+  .wtiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: stretch; }
+  .wtier { display: flex; flex-direction: column; padding: clamp(1.5rem, 3vw, 2.25rem); border-radius: var(--r-2xl); background: var(--paper); }
+  .wtier-hi { background: var(--dark); color: #fff; box-shadow: var(--shadow-lg); transform: translateY(-8px); }
+  .wtier-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+  .wtier-n { font-size: var(--t-xs); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+  .wtier-hi .wtier-n { color: var(--ember-200); }
+  .wtier-d { font-family: var(--font-display); font-size: clamp(2.5rem, 4.5vw, 3.5rem); font-weight: 800; letter-spacing: -.05em; line-height: 1; margin: 1.25rem 0 .5rem; color: var(--ember-700); }
+  .wtier-hi .wtier-d { color: #fff; }
+  .wtier-m { font-size: var(--t-sm); color: var(--ink-3); }
+  .wtier-hi .wtier-m { color: rgba(255, 255, 255, .65); }
+  .wtier-f { display: grid; gap: .625rem; margin: 1.5rem 0 1.75rem; flex: 1; padding-top: 1.5rem; border-top: 1px solid var(--line-2); }
+  .wtier-hi .wtier-f { border-top-color: var(--line-3); }
+  .wtier-f li { display: flex; gap: .625rem; font-size: var(--t-sm); color: var(--ink-2); line-height: 1.5; }
+  .wtier-hi .wtier-f li { color: rgba(255, 255, 255, .85); }
+  .wtier-tick { display: grid; place-items: center; width: 20px; height: 20px; flex: none; border-radius: var(--r-btn); background: var(--ember-50); color: var(--ember-700); margin-top: 1px; }
+  .wtier-hi .wtier-tick { background: rgba(255, 255, 255, .12); color: var(--ember-200); }
+  .wtier-hi .btn-light:hover { --btn-bg: var(--ember-100); }
+
+  .wlayout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
+  .wsteps { display: grid; gap: .75rem; }
+  .wstep { display: flex; gap: 1.25rem; align-items: flex-start; padding: 1.5rem; border-radius: var(--r-xl); background: var(--paper); }
+  .wstep-n { display: grid; place-items: center; width: 52px; height: 52px; flex: none; border-radius: var(--r-btn); background: var(--ember-900); color: #fff; font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; }
+  .wstep-t { margin: .25rem 0 .375rem; letter-spacing: -.02em; }
+  .wstep-b { font-size: var(--t-sm); color: var(--ink-3); line-height: 1.6; }
+
+  .wside { position: sticky; top: calc(var(--header-h) + 1.25rem); scroll-margin-top: calc(var(--header-h) + 1.25rem); }
+  .wapply { padding: clamp(1.5rem, 3.5vw, 2.75rem); border-radius: var(--r-2xl); background: var(--paper); box-shadow: var(--shadow-sm); }
+  .wapply-t { margin-top: .75rem; }
+  .wapply-l { display: grid; gap: .5rem; margin: 1.25rem 0 1.5rem; padding: 1rem 1.25rem; border-radius: var(--r-lg); background: var(--ember-50); }
+  .wapply-l li { display: flex; gap: .625rem; font-size: var(--t-sm); color: var(--ember-900); }
+  .wapply-l :global(svg) { color: var(--ember-600); flex: none; margin-top: 3px; }
+
+  @media (max-width: 960px) {
+    .wlayout { grid-template-columns: 1fr; }
+    .wside { position: static; }
+    .wben, .wtiers { grid-template-columns: 1fr 1fr; }
+    .wtier-hi { transform: none; }
+  }
+  @media (max-width: 640px) { .wben, .wtiers { grid-template-columns: 1fr; } }
+</style>

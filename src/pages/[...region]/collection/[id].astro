@@ -1,0 +1,51 @@
+---
+import { DEFAULT_REGION, REGIONS, getRegion, url } from '../../../config/regions';
+import { useTranslations } from '../../../i18n';
+import { byCollection, categoryImage, productsFor } from '../../../data/products';
+import { COLLECTIONS, COLLECTION_BY_ID, tx } from '../../../data/taxonomy';
+import Base from '../../../layouts/Base.astro';
+import ShopLayout from '../../../components/ShopLayout.astro';
+
+export function getStaticPaths() {
+  const paths = [];
+  for (const r of REGIONS) {
+    for (const c of COLLECTIONS) {
+      paths.push({
+        params: { region: r.code === DEFAULT_REGION.code ? undefined : r.code, id: c.id },
+        props: { collectionId: c.id },
+      });
+    }
+  }
+  return paths;
+}
+
+const { collectionId } = Astro.props;
+const region = getRegion(Astro.params.region);
+const t = useTranslations(region.lang);
+const lang = region.lang;
+const collection = COLLECTION_BY_ID.get(collectionId)!;
+const products = byCollection(productsFor(region), collectionId);
+
+const name = tx(collection.name, lang);
+const blurb = tx(collection.blurb, lang);
+---
+
+<Base
+  region={region}
+  title={name}
+  description={blurb}
+  path={`collection/${collectionId}`}
+>
+  <ShopLayout
+    region={region}
+    title={name}
+    sub={blurb}
+    products={products}
+    lockCollection={collectionId}
+    heroImage={categoryImage(collectionId === 'cbd' ? 'healthshop' : 'seeds')}
+    crumbs={[
+      { label: t('nav.shop'), href: url(region, 'shop') },
+      { label: name },
+    ]}
+  />
+</Base>

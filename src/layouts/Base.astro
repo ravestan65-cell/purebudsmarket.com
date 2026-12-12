@@ -1,0 +1,213 @@
+---
+import type { Region } from '../config/regions';
+import { alternates } from '../config/regions';
+import { DICT_KEYS, dictSubset } from '../i18n';
+import { SUPPORT_EMAIL, SUPPORT_PHONE_TEL } from '../config/contact';
+import { recentOrderSample } from '../data/products';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import RecentPurchases from '../components/svelte/RecentPurchases.svelte';
+import '../styles/global.css';
+
+interface Props {
+  region: Region;
+  title: string;
+  description: string;
+  /** Route without the region prefix, e.g. 'shop' or 'product/foo'. */
+  path?: string;
+  /** Absolute or site-relative image for social cards. */
+  image?: string;
+  /** Keep search engines off cart/checkout/account. */
+  noindex?: boolean;
+  /** Extra JSON-LD graph nodes. */
+  schema?: unknown[];
+  /** Wide pages skip the default max-width wrapper. */
+  bare?: boolean;
+}
+
+const {
+  region, title, description, path = '', image, noindex = false, schema = [], bare = false,
+} = Astro.props;
+
+const dSocial = dictSubset(region.lang, [...DICT_KEYS.social]);
+const site = Astro.site?.origin ?? 'https://purebudsmarket.com';
+const canonical = new URL(Astro.url.pathname, site).href;
+const alts = alternates(path);
+/**
+ * Social card.
+ *
+ * Pages that have their own subject — a product, a journal post — pass `image`
+ * and share that instead, because a photo of the actual thing outperforms a
+ * branded card. Everything else falls back to `/media/og.jpg`: the designed
+ * 1200×630 card, which beats the old default of a random supplier product photo
+ * on pages that had nothing to do with that product.
+ *
+ * Resolved to an absolute URL — every scraper requires it, and relative paths
+ * silently produce no preview at all.
+ */
+const OG_CARD = '/media/og.jpg';
+const ogImage = new URL(image ?? OG_CARD, site).href;
+const ogIsCard = !image;
+const ogAlt = ogIsCard
+  ? 'Pure Buds Market — cannabis seeds, smartshop, headshop and vaporizers, shipped discreetly'
+  : title;
+const fullTitle = title.includes('Pure Buds Market') ? title : `${title} · Pure Buds Market`;
+
+/**
+ * Sample feeding the bottom-left recent-order notifications.
+ *
+ * Suppressed on `noindex` routes — cart, checkout, account, order confirmation.
+ * Social proof belongs on the way *into* a basket; once someone is filling in
+ * an address, a toast about a different product is a distraction that costs
+ * conversions rather than winning them.
+ *
+ * Seeded on the path so each page gets a different, stable set of products, and
+ * the island reshuffles what it is given on every load.
+ */
+const socialFeed = noindex ? [] : recentOrderSample(region, path, 10);
+
+const regionInfo = {
+  code: region.code, prefix: region.prefix, locale: region.locale, currency: region.currency, symbol: region.symbol,
+  symbolPosition: region.symbolPosition, rate: region.rate,
+  freeShipping: region.freeShipping, shippingFee: region.shippingFee,
+  tax: region.tax, minAge: region.minAge,
+  deliveryMin: region.delivery[0], deliveryMax: region.delivery[1],
+};
+
+const baseSchema = [
+  {
+    '@type': 'Organization',
+    '@id': `${site}/#org`,
+    name: 'Pure Buds Market',
+    url: site,
+    logo: `${site}/media/logo-mark.png`,
+    email: SUPPORT_EMAIL,
+    telephone: SUPPORT_PHONE_TEL,
+    // A bare `telephone` is enough for a knowledge panel, but a contactPoint is
+    // what search results actually surface a "Call" button from.
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      telephone: SUPPORT_PHONE_TEL,
+      email: SUPPORT_EMAIL,
+      availableLanguage: ['en'],
+    },
+    sameAs: [] as string[],
+  },
+  {
+    '@type': 'WebSite',
+    '@id': `${site}/#site`,
+    url: site,
+    name: 'Pure Buds Market',
+    inLanguage: region.locale,
+    publisher: { '@id': `${site}/#org` },
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: { '@type': 'EntryPoint', urlTemplate: `${site}${region.prefix}/search?q={search_term_string}` },
+      'query-input': 'required name=search_term_string',
+    },
+  },
+];
+
+const jsonLd = { '@context': 'https://schema.org', '@graph': [...baseSchema, ...schema] };
+---
+
+<!doctype html>
+<html lang={region.locale} dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+
+    {noindex
+      ? <meta name="robots" content="noindex, nofollow" />
+      : <meta name="robots" content="index, follow, max-image-preview:large" />}
+
+    {alts.map((a) => (
+      <link rel="alternate" hreflang={a.hreflang} href={new URL(a.href, site).href} />
+    ))}
+
+    <!--
+      Icons, all rendered from the Pure Buds mark (the gabled house with a
+      sprout — see the `brand` glyph in src/components/Icon.astro).
+
+      The 16/32/48px files are NOT downscales of the big one. The mark's sprout
+      is two outlined blades, which merge into a blob once the stroke falls
+      below one device pixel; the small sizes carry a simplified single-blade
+      glyph instead, so the shape still reads in a tab.
+
+      `icon.svg` is served first to browsers that take it — it stays crisp at
+      any size. `favicon.ico` is still worth shipping: Google's search results
+      and older browsers reach for it by convention before reading any <link>.
+    -->
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#12331F" />
+
+    <!--
+      Typeface pair — the reasoning lives in src/styles/global.css:
+        Plus Jakarta Sans → display: headlines, prices (bold, clean)
+        Manrope           → body copy and UI
+      One request, `display=swap`.
+    -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Manrope:wght@400;500;600;700&display=swap"
+    />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Pure Buds Market" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={region.locale.replace('-', '_')} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content={ogAlt} />
+    {/* Declared dimensions let a scraper lay the card out before the image
+        downloads, and stop Facebook rejecting a first share as "too small". */}
+    {ogIsCard && (
+      <>
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:type" content="image/jpeg" />
+      </>
+    )}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image:alt" content={ogAlt} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <meta name="rating" content="adult" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} is:inline />
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <Header region={region} path={path} />
+
+    <main id="main" class={bare ? '' : 'main-shell'}>
+      <slot />
+    </main>
+
+    <Footer region={region} path={path} />
+
+    {socialFeed.length > 0 && (
+      <RecentPurchases client:idle region={regionInfo} dict={dSocial} items={socialFeed} />
+    )}
+  </body>
+</html>
+
+<style is:global>
+  .main-shell { min-height: 40vh; }
+</style>

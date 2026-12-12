@@ -1,0 +1,123 @@
+---
+import { getRegion, regionPaths, url } from '../../config/regions';
+import { dictSubset, useTranslations } from '../../i18n';
+import { FAQ, L } from '../../data/content';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Icon from '../../components/Icon.astro';
+import PageHero from '../../components/PageHero.astro';
+import Accordion from '../../components/svelte/Accordion.svelte';
+
+export function getStaticPaths() { return regionPaths(); }
+
+const region = getRegion(Astro.params.region);
+const t = useTranslations(region.lang);
+const lang = region.lang;
+const dict = dictSubset(lang, ['faq.', 'common.']);
+
+const groups = FAQ.map((g) => ({
+  id: g.id,
+  label: L(g.label, lang),
+  items: g.items.map((i) => ({ q: L(i.q, lang), a: L(i.a, lang) })),
+}));
+const total = groups.reduce((n, g) => n + g.items.length, 0);
+
+const schema = [{
+  '@type': 'FAQPage',
+  mainEntity: groups.flatMap((g) => g.items.map((i) => ({
+    '@type': 'Question',
+    name: i.q,
+    acceptedAnswer: { '@type': 'Answer', text: i.a },
+  }))),
+}];
+---
+<Base region={region} title={t('faq.title')} description={t('faq.sub')} path="faq" schema={schema}>
+  <div class="wrap"><Breadcrumbs region={region} items={[{ label: t('nav.faq') }]} /></div>
+
+  <PageHero eyebrow={t('nav.help')} title={t('faq.title')} sub={t('faq.sub')}>
+    <div slot="aside" class="fstat">
+      <span class="fstat-v">{total}</span>
+      <span class="fstat-l">answers across {groups.length} {t('nav.categories').toLowerCase()}</span>
+    </div>
+  </PageHero>
+
+  <section class="wrap flayout section-tight">
+    <!-- sticky index card -->
+    <aside class="findex">
+      <div class="findex-card">
+        <p class="findex-h">{t('common.onThisPage')}</p>
+        <ol class="findex-l">
+          {groups.map((g) => (
+            <li>
+              <a href={`#faq-${g.id}`}>
+                <span>{g.label}</span>
+                <span class="findex-c">{g.items.length}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div class="findex-help">
+        <span class="findex-help-ico"><Icon name="chat" size={20} /></span>
+        <p class="findex-help-t">{t('faq.stillStuck')}</p>
+        <p class="findex-help-b">{t('common.talkToUs')}</p>
+        <a class="btn btn-light btn-sm btn-block findex-help-c" href={url(region, 'contact')}>
+          {t('contact.title')} <Icon name="arrowRight" size={14} />
+        </a>
+      </div>
+    </aside>
+
+    <!-- accordions -->
+    <div class="fmain">
+      <Accordion client:visible groups={groups} dict={dict} />
+
+      <nav class="flegal" aria-label={t('nav.legal')}>
+        <p class="flegal-h">{t('nav.legal')}</p>
+        <ul class="flegal-l">
+          <li><a class="pill" href={url(region, 'legal/shipping-policy')}>{t('nav.shipping')}</a></li>
+          <li><a class="pill" href={url(region, 'legal/returns-refunds')}>{t('nav.returns')}</a></li>
+          <li><a class="pill" href={url(region, 'legal/compliance')}>{t('nav.compliance')}</a></li>
+          <li><a class="pill" href={url(region, 'legal/privacy-policy')}>Privacy</a></li>
+          <li><a class="link-arrow flegal-all" href={url(region, 'legal')}>{t('common.viewAll')} <Icon name="arrowRight" size={13} /></a></li>
+        </ul>
+      </nav>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .fstat { justify-self: end; display: grid; gap: .5rem; padding: 1.5rem 1.75rem; border-radius: var(--r-xl); background: var(--paper); box-shadow: var(--shadow-sm); max-width: 260px; }
+  .fstat-v { font-family: var(--font-display); font-size: clamp(2.75rem, 5vw, 4rem); font-weight: 800; letter-spacing: -.05em; line-height: .9; color: var(--ember-700); }
+  .fstat-l { font-size: var(--t-sm); color: var(--ink-3); line-height: 1.45; }
+  @media (max-width: 860px) { .fstat { justify-self: start; } }
+
+  .flayout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
+  .findex { position: sticky; top: calc(var(--header-h) + 1.25rem); display: grid; gap: 1rem; }
+  .findex-card { padding: 1.25rem; border-radius: var(--r-xl); background: var(--paper); }
+  .findex-h { font-size: var(--t-3xs); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); margin: 0 .625rem .625rem; }
+  .findex-l { display: grid; gap: .125rem; }
+  .findex-l a { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .5625rem .75rem; border-radius: var(--r-sm); font-size: var(--t-sm); font-weight: 600; color: var(--ink-2); transition: background var(--fast) var(--ease), color var(--fast) var(--ease); }
+  .findex-l a:hover { background: var(--paper-2); color: var(--ink); }
+  .findex-c { min-width: 26px; padding: .0625rem .5rem; border-radius: var(--r-full); background: var(--paper-2); font-size: var(--t-3xs); font-weight: 700; color: var(--ink-3); text-align: center; }
+  .findex-l a:hover .findex-c { background: var(--ember-900); color: #fff; }
+
+  .findex-help { padding: 1.5rem 1.25rem 1.25rem; border-radius: var(--r-xl); background: var(--dark); color: #fff; }
+  .findex-help-ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-btn); background: rgba(255, 255, 255, .1); color: var(--ember-200); margin-bottom: 1rem; }
+  .findex-help-t { font-family: var(--font-display); font-weight: 700; font-size: var(--t-lg); letter-spacing: -.02em; }
+  .findex-help-b { font-size: var(--t-xs); color: rgba(255, 255, 255, .65); margin-top: .25rem; line-height: 1.5; }
+  .findex-help-c { margin-top: 1rem; }
+
+  .fmain :global(h2) { scroll-margin-top: calc(var(--header-h) + 1.25rem); }
+
+  .flegal { margin-top: 2.5rem; padding: 1.25rem 1.5rem; border-radius: var(--r-xl); background: var(--paper-2); display: flex; align-items: center; gap: .75rem 1.25rem; flex-wrap: wrap; }
+  .flegal-h { font-size: var(--t-3xs); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+  .flegal-l { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; }
+  .flegal-all { margin-left: .5rem; font-size: var(--t-xs); }
+
+  @media (max-width: 900px) {
+    .flayout { grid-template-columns: 1fr; }
+    .findex { position: static; }
+    .findex-l { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+    .findex-help { display: none; }
+  }
+</style>

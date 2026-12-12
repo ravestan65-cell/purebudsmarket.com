@@ -1,0 +1,282 @@
+---
+import { DEFAULT_REGION, REGIONS, getRegion, url } from '../../../config/regions';
+import { formatDate, useTranslations } from '../../../i18n';
+import { BLOG_TOPICS, POSTS, POST_BY_SLUG, L, LA } from '../../../data/content';
+import { categoryImage } from '../../../data/products';
+import Base from '../../../layouts/Base.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import Icon from '../../../components/Icon.astro';
+
+export function getStaticPaths() {
+  const paths = [];
+  for (const r of REGIONS) {
+    for (const post of POSTS) {
+      paths.push({
+        params: { region: r.code === DEFAULT_REGION.code ? undefined : r.code, slug: post.slug },
+        props: { slug: post.slug },
+      });
+    }
+  }
+  return paths;
+}
+
+const { slug } = Astro.props;
+const region = getRegion(Astro.params.region);
+const t = useTranslations(region.lang);
+const lang = region.lang;
+
+const post = POST_BY_SLUG.get(slug)!;
+const blocks = LA(post.body, lang);
+const idx = POSTS.findIndex((p) => p.slug === slug);
+const prev = POSTS[idx - 1];
+const next = POSTS[idx + 1];
+const others = POSTS.filter((p) => p.slug !== slug).slice(0, 3);
+
+const art = (i: number) => categoryImage(['seeds', 'mushrooms', 'growshop', 'vaporizers', 'healthshop', 'smartshop'][i % 6]);
+const hero = art(idx);
+const topicLabel = (id: string) => L(BLOG_TOPICS.find((x) => x.id === id)?.label, lang) || id;
+
+// anchor list built from the h2 blocks
+const toc = blocks
+  .map((b, i) => ({ ...b, i }))
+  .filter((b) => b.type === 'h2')
+  .map((b) => ({ id: `s${b.i}`, text: b.text ?? '' }));
+
+const site = Astro.site?.origin ?? 'https://purebudsmarket.com';
+const schema = [
+  {
+    '@type': 'BlogPosting',
+    headline: L(post.title, lang),
+    description: L(post.excerpt, lang),
+    image: [hero],
+    datePublished: post.date,
+    dateModified: post.date,
+    inLanguage: region.locale,
+    author: { '@type': 'Person', name: post.author, jobTitle: L(post.authorRole, lang) },
+    publisher: { '@id': `${site}/#org` },
+    mainEntityOfPage: new URL(url(region, `blog/${post.slug}`), site).href,
+  },
+];
+---
+
+<Base
+  region={region}
+  title={L(post.title, lang)}
+  description={L(post.excerpt, lang)}
+  path={`blog/${post.slug}`}
+  image={hero}
+  schema={schema}
+>
+  <div class="wrap">
+    <Breadcrumbs
+      region={region}
+      items={[
+        { label: t('blog.title'), href: url(region, 'blog') },
+        { label: L(post.title, lang) },
+      ]}
+    />
+  </div>
+
+  <article class="post">
+    <!-- centred title block -->
+    <header class="wrap-narrow phead">
+      <p class="ptopic">{topicLabel(post.topic)}</p>
+      <h1 class="h1 ptitle">{L(post.title, lang)}</h1>
+      <p class="pexcerpt">{L(post.excerpt, lang)}</p>
+      <div class="pmeta">
+        <span class="pavatar" aria-hidden="true">{post.author.slice(0, 1)}</span>
+        <span class="pmeta-who">
+          <strong>{t('blog.by')} {post.author}</strong>
+          <span>{L(post.authorRole, lang)}</span>
+        </span>
+        <span class="pmeta-chips">
+          <span class="pchip">{formatDate(post.date, region)}</span>
+          <span class="pchip">{t('blog.readTime', { n: post.readMinutes })}</span>
+        </span>
+      </div>
+    </header>
+
+    <div class="wrap phero">
+      <div class="phero-frame">
+        <img src={hero} alt="" width="1200" height="620" fetchpriority="high"
+             onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='/images/placeholder.svg'}" />
+      </div>
+    </div>
+
+    <div class="wrap pbody">
+      {toc.length > 0 && (
+        <aside class="ptoc">
+          <div class="ptoc-card">
+            <p class="ptoc-h">{t('common.onThisPage')}</p>
+            <ol>
+              {toc.map((item, i) => (
+                <li>
+                  <a href={`#${item.id}`}>
+                    <span class="ptoc-n">{i + 1}</span>
+                    <span>{item.text}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div class="ptoc-share">
+            <p class="ptoc-h">{t('blog.share')}</p>
+            <a class="pill" href={`mailto:?subject=${encodeURIComponent(L(post.title, lang))}`}>
+              <Icon name="mail" size={14} /> Email
+            </a>
+          </div>
+        </aside>
+      )}
+
+      <div class:list={['prose pcontent', toc.length === 0 && 'pcontent-solo']}>
+        {blocks.map((block, i) => {
+          if (block.type === 'h2') return <h2 id={`s${i}`}>{block.text}</h2>;
+          if (block.type === 'h3') return <h3>{block.text}</h3>;
+          if (block.type === 'quote') return <blockquote>{block.text}</blockquote>;
+          if (block.type === 'ul') {
+            return (
+              <ul>
+                {(block.items ?? []).map((item) => <li>{item}</li>)}
+              </ul>
+            );
+          }
+          return <p>{block.text}</p>;
+        })}
+
+        <div class="pdisclaimer">
+          <Icon name="info" size={16} />
+          <p>{t('footer.disclaimer')}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- prev / next as two rounded cards -->
+    <nav class="wrap ppager-wrap" aria-label="Article navigation">
+      <div class="ppager">
+        {prev ? (
+          <a class="ppager-i" href={url(region, `blog/${prev.slug}`)}>
+            <span class="ppager-go"><Icon name="arrowLeft" size={16} /></span>
+            <span class="ppager-txt">
+              <span class="ppager-l">{t('blog.prevPost')}</span>
+              <strong>{L(prev.title, lang)}</strong>
+            </span>
+          </a>
+        ) : <span class="ppager-empty"></span>}
+        {next ? (
+          <a class="ppager-i ppager-n" href={url(region, `blog/${next.slug}`)}>
+            <span class="ppager-txt">
+              <span class="ppager-l">{t('blog.nextPost')}</span>
+              <strong>{L(next.title, lang)}</strong>
+            </span>
+            <span class="ppager-go"><Icon name="arrowRight" size={16} /></span>
+          </a>
+        ) : <span class="ppager-empty"></span>}
+      </div>
+    </nav>
+  </article>
+
+  <section class="wrap section">
+    <div class="prel-head">
+      <div>
+        <p class="eyebrow">{t('nav.blog')}</p>
+        <h2 class="h2 prel-h">{t('blog.related')}</h2>
+      </div>
+      <a class="link-arrow" href={url(region, 'blog')}>{t('blog.backToJournal')} <Icon name="arrowRight" size={14} /></a>
+    </div>
+    <div class="prel">
+      {others.map((p, i) => (
+        <a class="prel-c" href={url(region, `blog/${p.slug}`)}>
+          <div class="prel-img">
+            <img src={art(i + 2)} alt="" width="400" height="240" loading="lazy"
+                 onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='/images/placeholder.svg'}" />
+          </div>
+          <div class="prel-b">
+            <p class="prel-m">{topicLabel(p.topic)} · {t('blog.readTime', { n: p.readMinutes })}</p>
+            <h3 class="h4 prel-t">{L(p.title, lang)}</h3>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .phead { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: clamp(1rem, 3vw, 2.5rem); }
+  .ptopic { padding: .375rem 1rem; border-radius: var(--r-full); background: var(--ember-50); font-size: var(--t-2xs); font-weight: 700; letter-spacing: .06em; color: var(--ember-800); }
+  .ptitle { margin-top: 1.25rem; font-size: clamp(2.125rem, 5vw, 3.75rem); }
+  .pexcerpt { margin-top: 1.25rem; color: var(--ink-2); font-size: clamp(1.0625rem, 1.5vw, 1.25rem); line-height: 1.6; max-width: 56ch; }
+  .pmeta { display: flex; align-items: center; justify-content: center; gap: .75rem 1rem; flex-wrap: wrap; margin-top: 2rem; }
+  .pavatar { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--ember-100); color: var(--ember-800); font-family: var(--font-display); font-weight: 800; }
+  .pmeta-who { display: grid; text-align: left; line-height: 1.35; }
+  .pmeta-who strong { font-size: var(--t-sm); font-weight: 700; }
+  .pmeta-who span { font-size: var(--t-xs); color: var(--ink-3); }
+  .pmeta-chips { display: flex; gap: .375rem; flex-wrap: wrap; }
+  .pchip { padding: .3125rem .75rem; border-radius: var(--r-full); background: var(--paper); font-size: var(--t-2xs); font-weight: 600; color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line-2); }
+
+  .phero { padding-top: clamp(2rem, 4vw, 3rem); }
+  .phero-frame { max-width: 1080px; margin-inline: auto; aspect-ratio: 16 / 8; border-radius: var(--r-2xl); overflow: hidden; background: var(--paper-2); }
+  .phero-frame img { width: 100%; height: 100%; object-fit: contain; padding: 6%; mix-blend-mode: multiply; }
+
+  /* reading column with a sticky contents card beside it */
+  .pbody {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: clamp(1.5rem, 5vw, 4rem);
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+    align-items: start;
+    max-width: calc(var(--wrap-narrow) + 240px + 8rem);
+  }
+  .ptoc { position: sticky; top: calc(var(--header-h) + 1.25rem); display: grid; gap: 1rem; }
+  .ptoc-card { padding: 1.125rem; border-radius: var(--r-xl); background: var(--paper); }
+  .ptoc-h { font-size: var(--t-3xs); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); margin: 0 .5rem .625rem; }
+  .ptoc ol { display: grid; gap: .125rem; }
+  .ptoc a { display: flex; gap: .625rem; align-items: baseline; padding: .4375rem .5rem; border-radius: var(--r-sm); font-size: var(--t-xs); font-weight: 500; color: var(--ink-2); line-height: 1.45; transition: background var(--fast) var(--ease); }
+  .ptoc a:hover { background: var(--paper-2); color: var(--ink); }
+  .ptoc-n { display: grid; place-items: center; width: 20px; height: 20px; flex: none; border-radius: var(--r-btn); background: var(--ember-50); color: var(--ember-800); font-size: var(--t-3xs); font-weight: 700; transform: translateY(3px); }
+  .ptoc-share { padding-inline: .625rem; }
+  .ptoc-share .pill { margin-top: .25rem; }
+
+  .pcontent { max-width: 68ch; }
+  .pcontent :global(p) { font-size: var(--t-md); }
+  .pcontent :global(h2) { scroll-margin-top: calc(var(--header-h) + 1.5rem); }
+  .pcontent-solo { grid-column: 1 / -1; margin-inline: auto; }
+
+  .pdisclaimer { display: flex; gap: .75rem; margin-top: 2.5rem; padding: 1.125rem 1.25rem; border-radius: var(--r-lg); background: var(--paper-2); }
+  .pdisclaimer :global(svg) { color: var(--ink-3); flex: none; margin-top: 2px; }
+  .pdisclaimer p { font-size: var(--t-xs); color: var(--ink-3); line-height: 1.6; margin: 0; }
+
+  .ppager { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .ppager-i { display: flex; align-items: center; gap: 1rem; padding: 1.25rem 1.5rem; border-radius: var(--r-xl); background: var(--paper); color: inherit; transition: box-shadow var(--mid) var(--ease); }
+  .ppager-i:hover { color: inherit; box-shadow: var(--shadow); }
+  .ppager-txt { display: grid; gap: .25rem; min-width: 0; }
+  .ppager-l { font-size: var(--t-2xs); font-weight: 600; color: var(--ink-3); }
+  .ppager-i strong { font-family: var(--font-display); font-size: var(--t-base); font-weight: 700; letter-spacing: -.015em; line-height: 1.3; }
+  .ppager-go { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: var(--r-btn); background: var(--paper-2); transition: background var(--fast) var(--ease), color var(--fast) var(--ease); }
+  .ppager-i:hover .ppager-go { background: var(--ember-900); color: #fff; }
+  .ppager-n { justify-content: flex-end; text-align: right; }
+
+  .prel-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .prel-h { margin-top: .625rem; }
+  .prel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .prel-c { display: flex; flex-direction: column; padding: .5rem; border-radius: var(--r-xl); background: var(--paper); color: inherit; transition: box-shadow var(--mid) var(--ease), transform var(--mid) var(--ease); }
+  .prel-c:hover { color: inherit; box-shadow: var(--shadow); transform: translateY(-3px); }
+  .prel-img { aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--r-lg); background: var(--paper-2); }
+  .prel-img img { width: 100%; height: 100%; object-fit: contain; padding: 12%; mix-blend-mode: multiply; transition: transform var(--slow) var(--ease-out); }
+  .prel-c:hover .prel-img img { transform: scale(1.05); }
+  .prel-b { padding: 1rem .75rem .75rem; }
+  .prel-m { font-size: var(--t-xs); color: var(--ink-3); }
+  .prel-t { margin-top: .375rem; line-height: 1.3; letter-spacing: -.02em; }
+
+  @media (max-width: 900px) {
+    .pbody { grid-template-columns: 1fr; max-width: none; }
+    .ptoc { position: static; }
+    .ptoc-share { display: none; }
+    .pcontent { max-width: var(--wrap-narrow); }
+  }
+  @media (max-width: 640px) {
+    .ppager { grid-template-columns: 1fr; }
+    .ppager-empty { display: none; }
+    .prel { grid-template-columns: 1fr; }
+    .phero-frame { aspect-ratio: 4 / 3; }
+  }
+</style>

@@ -1,0 +1,165 @@
+---
+import { DEFAULT_REGION, REGIONS, getRegion, url } from '../../../config/regions';
+import { formatDate, useTranslations } from '../../../i18n';
+import { LEGAL_DOCS, LEGAL_BY_SLUG, LEGAL_LANG_NOTICE, L } from '../../../data/content';
+import Base from '../../../layouts/Base.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import Icon from '../../../components/Icon.astro';
+import PageHero from '../../../components/PageHero.astro';
+import { SUPPORT_PHONE, SUPPORT_PHONE_TEL } from '../../../config/contact';
+
+export function getStaticPaths() {
+  const paths = [];
+  for (const r of REGIONS) {
+    for (const doc of LEGAL_DOCS) {
+      paths.push({
+        params: { region: r.code === DEFAULT_REGION.code ? undefined : r.code, slug: doc.slug },
+        props: { slug: doc.slug },
+      });
+    }
+  }
+  return paths;
+}
+
+const { slug } = Astro.props;
+const region = getRegion(Astro.params.region);
+const t = useTranslations(region.lang);
+const lang = region.lang;
+
+const doc = LEGAL_BY_SLUG.get(slug)!;
+const title = L(doc.title, lang);
+const summary = L(doc.summary, lang);
+const others = LEGAL_DOCS.filter((d) => d.slug !== slug).slice(0, 6);
+const showNotice = lang !== 'en';
+---
+<Base region={region} title={title} description={summary} path={`legal/${doc.slug}`}>
+  <div class="wrap">
+    <Breadcrumbs region={region} items={[
+      { label: t('nav.legal'), href: url(region, 'legal') },
+      { label: title },
+    ]} />
+  </div>
+
+  <PageHero eyebrow={t('nav.legal')} title={title} sub={summary}>
+    <div slot="aside" class="lmeta">
+      <span class="lmeta-ico"><Icon name={doc.icon} size={22} /></span>
+      <div class="lmeta-row">
+        <span class="lmeta-l">{t('common.lastUpdated')}</span>
+        <span class="lmeta-v">{formatDate(doc.updated, region)}</span>
+      </div>
+      <div class="lmeta-row">
+        <span class="lmeta-l">Sections</span>
+        <span class="lmeta-v">{doc.sections.length}</span>
+      </div>
+    </div>
+  </PageHero>
+
+  <section class="wrap llayout section-tight">
+    <!-- sticky contents card -->
+    <aside class="lside">
+      <div class="lside-card">
+        <p class="lside-h">{t('common.onThisPage')}</p>
+        <ol class="ltoc">
+          {doc.sections.map((s, i) => (
+            <li>
+              <a href={`#s${i}`}>
+                <span class="ltoc-n">{i + 1}</span>
+                <span>{s.heading}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div class="lside-more">
+        <p class="lside-h">{t('nav.legal')}</p>
+        <ul>
+          {others.map((d) => (
+            <li><a href={url(region, `legal/${d.slug}`)}>{L(d.title, lang)}</a></li>
+          ))}
+          <li><a class="lside-all" href={url(region, 'legal')}>{t('common.viewAll')} →</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <div class="lmain">
+      {showNotice && (
+        <p class="notice lnotice">
+          <Icon name="globe" size={16} />
+          <span>{LEGAL_LANG_NOTICE[lang]}</span>
+        </p>
+      )}
+
+      <div class="prose ldoc">
+        {doc.sections.map((section, i) => (
+          <section class="lsec" id={`s${i}`}>
+            <h2><span class="lsec-n">{i + 1}</span>{section.heading}</h2>
+            {section.body.map((para) => <p>{para}</p>)}
+            {section.list && (
+              <ul>{section.list.map((item) => <li>{item}</li>)}</ul>
+            )}
+          </section>
+        ))}
+      </div>
+
+      <div class="lfoot">
+        <div>
+          <p class="lfoot-h">{t('common.needHelp')}</p>
+          <p class="lfoot-b">{t('common.talkToUs')}</p>
+        </div>
+        <div class="lfoot-c2">
+          <a class="lfoot-tel" href={`tel:${SUPPORT_PHONE_TEL}`}>{SUPPORT_PHONE}</a>
+          <a class="btn btn-light" href={url(region, 'contact')}>
+            {t('contact.title')} <Icon name="arrowRight" size={14} />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lmeta { justify-self: end; display: grid; gap: .75rem; min-width: 240px; padding: 1.5rem; border-radius: var(--r-xl); background: var(--paper); box-shadow: var(--shadow-sm); }
+  .lmeta-ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--r-btn); background: var(--ember-50); color: var(--ember-700); margin-bottom: .25rem; }
+  .lmeta-row { display: flex; justify-content: space-between; gap: 1rem; font-size: var(--t-sm); padding-top: .75rem; border-top: 1px solid var(--line-2); }
+  .lmeta-l { color: var(--ink-3); }
+  .lmeta-v { font-weight: 700; }
+  @media (max-width: 860px) { .lmeta { justify-self: stretch; } }
+
+  .llayout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
+  .lside { position: sticky; top: calc(var(--header-h) + 1.25rem); display: grid; gap: 1rem; max-height: calc(100vh - var(--header-h) - 2.5rem); overflow-y: auto; scrollbar-width: thin; }
+  .lside-card { padding: 1.125rem; border-radius: var(--r-xl); background: var(--paper); }
+  .lside-h { font-size: var(--t-3xs); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); margin: 0 .5rem .625rem; }
+  .ltoc { display: grid; gap: .125rem; }
+  .ltoc a { display: flex; gap: .625rem; align-items: baseline; padding: .4375rem .5rem; border-radius: var(--r-sm); font-size: var(--t-xs); font-weight: 500; color: var(--ink-2); line-height: 1.45; transition: background var(--fast) var(--ease); }
+  .ltoc a:hover { background: var(--paper-2); color: var(--ink); }
+  .ltoc-n { display: grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: var(--r-btn); background: var(--ember-50); color: var(--ember-800); font-size: var(--t-3xs); font-weight: 700; transform: translateY(4px); }
+  .lside-more { padding: 0 .625rem; }
+  .lside-more ul { display: grid; gap: .125rem; }
+  .lside-more a { display: block; padding: .3125rem 0; font-size: var(--t-xs); color: var(--ink-3); }
+  .lside-more a:hover { color: var(--ink); }
+  .lside-all { color: var(--ember-700) !important; font-weight: 700; }
+
+  .lmain { min-width: 0; }
+  .lnotice { display: flex; gap: .75rem; margin-bottom: 1.25rem; }
+  .lnotice :global(svg) { color: var(--lemon-700); flex: none; margin-top: 2px; }
+
+  .ldoc { max-width: none; padding: clamp(1.5rem, 4vw, 3.25rem); border-radius: var(--r-2xl); background: var(--paper); }
+  .ldoc :global(p), .ldoc :global(ul) { max-width: 70ch; }
+  .lsec { scroll-margin-top: calc(var(--header-h) + 1.5rem); }
+  .lsec + .lsec { margin-top: 2.25rem; padding-top: 2.25rem; border-top: 1px solid var(--line-2); }
+  .lsec :global(h2) { display: flex; align-items: center; gap: .75rem; margin-top: 0; }
+  .lsec-n { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: var(--r-btn); background: var(--ember-900); color: #fff; font-family: var(--font-sans); font-size: var(--t-xs); font-weight: 700; letter-spacing: 0; }
+
+  .lfoot { display: flex; align-items: center; justify-content: space-between; gap: 1rem 1.5rem; flex-wrap: wrap; margin-top: 1.25rem; padding: 1.5rem 1.75rem; border-radius: var(--r-xl); background: var(--dark); color: #fff; }
+  .lfoot-h { font-family: var(--font-display); font-weight: 700; font-size: var(--t-lg); letter-spacing: -.02em; }
+  .lfoot-b { font-size: var(--t-sm); color: rgba(255, 255, 255, .65); margin-top: .125rem; }
+  .lfoot-c2 { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
+  .lfoot-tel { color: #fff; font-weight: 700; }
+  .lfoot-tel:hover { color: var(--ember-200); }
+
+  @media (max-width: 960px) {
+    .llayout { grid-template-columns: 1fr; }
+    .lside { position: static; max-height: none; overflow: visible; }
+    .lside-more { display: none; }
+  }
+</style>

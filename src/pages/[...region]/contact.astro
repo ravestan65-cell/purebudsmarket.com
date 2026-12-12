@@ -1,0 +1,143 @@
+---
+import { getRegion, regionPaths, url } from '../../config/regions';
+import { dictSubset, useTranslations } from '../../i18n';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Icon from '../../components/Icon.astro';
+import PageHero from '../../components/PageHero.astro';
+import ContactForm from '../../components/svelte/ContactForm.svelte';
+import { SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_PHONE_TEL } from '../../config/contact';
+
+export function getStaticPaths() { return regionPaths(); }
+
+const region = getRegion(Astro.params.region);
+const t = useTranslations(region.lang);
+const dict = dictSubset(region.lang, ['contact.', 'common.', 'form.', 'confirm.orderNumber']);
+const subjects = [t('contact.subjectOrder'), t('contact.subjectProduct'), t('contact.subjectWholesale'), t('contact.subjectOther')];
+
+/**
+ * The head-office card is dropped while its address is still a placeholder —
+ * it was printing a literal `[REGISTERED ADDRESS]` to shoppers, the same
+ * problem as the registration numbers hidden in the footer. Restore the entry
+ * once there is a real address to publish; the three that remain fill the row.
+ */
+const channels = [
+  { icon: 'mail', title: t('contact.emailUs'), value: SUPPORT_EMAIL, href: `mailto:${SUPPORT_EMAIL}` },
+  { icon: 'phone', title: t('contact.callUs'), value: SUPPORT_PHONE, href: `tel:${SUPPORT_PHONE_TEL}` },
+  { icon: 'clock', title: t('contact.hours'), value: t('contact.hoursValue') },
+];
+
+const more = [
+  { title: t('faq.title'), body: t('faq.sub'), label: t('nav.faq'), href: url(region, 'faq') },
+  { title: t('nav.compliance'), body: region.legalNote, label: t('nav.compliance'), href: url(region, 'legal/compliance') },
+  { title: t('wholesale.title'), body: t('wholesale.sub'), label: t('nav.wholesale'), href: url(region, 'wholesale') },
+];
+---
+<Base region={region} title={t('contact.title')} description={t('contact.sub')} path="contact">
+  <div class="wrap"><Breadcrumbs region={region} items={[{ label: t('nav.contact') }]} /></div>
+
+  <PageHero eyebrow={t('nav.help')} title={t('contact.title')} sub={t('contact.sub')} />
+
+  <section class="wrap clayout section-tight">
+    <!-- left: channel cards + further reading -->
+    <div class="cside">
+      <ul class="cch-list">
+        {channels.map((ch) => (
+          <li>
+            {ch.href ? (
+              <a class="cch cch-link" href={ch.href}>
+                <span class="cch-ico"><Icon name={ch.icon} size={20} /></span>
+                <span class="cch-body">
+                  <span class="cch-t">{ch.title}</span>
+                  <span class="cch-v">{ch.value}</span>
+                </span>
+                <span class="cch-go"><Icon name="arrowRight" size={15} /></span>
+              </a>
+            ) : (
+              <div class="cch">
+                <span class="cch-ico"><Icon name={ch.icon} size={20} /></span>
+                <span class="cch-body">
+                  <span class="cch-t">{ch.title}</span>
+                  <span class="cch-v">{ch.value}</span>
+                </span>
+              </div>
+            )}
+          </li>
+        ))}
+        <li>
+          <div class="cch cch-dark">
+            <span class="cch-ico"><Icon name="chat" size={20} /></span>
+            <span class="cch-body">
+              <span class="cch-t">{t('common.needHelp')}</span>
+              <span class="cch-note">{t('common.talkToUs')}</span>
+            </span>
+          </div>
+        </li>
+      </ul>
+
+      <p class="cmore-h">{t('common.learnMore')}</p>
+      <ul class="cmore">
+        {more.map((m) => (
+          <li>
+            <a class="cmore-i" href={m.href}>
+              <span class="cmore-t">{m.title}</span>
+              <span class="cmore-b clamp-2">{m.body}</span>
+              <span class="link-arrow cmore-l">{m.label} <Icon name="arrowRight" size={13} /></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <!-- right: the form -->
+    <div class="cform">
+      <p class="eyebrow">{t('common.message')}</p>
+      <h2 class="h2 cform-t">{t('contact.formTitle')}</h2>
+      <ContactForm client:visible dict={dict} subjects={subjects} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .clayout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.25rem, 3vw, 2.5rem); align-items: start; }
+  @media (max-width: 900px) { .clayout { grid-template-columns: 1fr; } }
+
+  .cch-list { display: grid; gap: .625rem; }
+  .cch {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.125rem 1.25rem;
+    border-radius: var(--r-xl);
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .cch-link { transition: box-shadow var(--mid) var(--ease), transform var(--mid) var(--ease); }
+  .cch-link:hover { color: var(--ink); box-shadow: var(--shadow); transform: translateY(-2px); }
+  .cch-ico { display: grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: var(--r-btn); background: var(--ember-50); color: var(--ember-700); }
+  .cch-body { display: grid; gap: .125rem; min-width: 0; flex: 1; }
+  .cch-t { font-size: var(--t-xs); font-weight: 600; color: var(--ink-3); }
+  .cch-v { font-family: var(--font-display); font-weight: 700; font-size: var(--t-md); letter-spacing: -.015em; overflow-wrap: anywhere; }
+  .cch-note { font-size: var(--t-sm); color: rgba(255, 255, 255, .75); line-height: 1.5; }
+  .cch-go { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: var(--r-btn); background: var(--paper-2); transition: background var(--fast) var(--ease), color var(--fast) var(--ease); }
+  .cch-link:hover .cch-go { background: var(--ember-900); color: #fff; }
+  .cch-dark { background: var(--dark); color: #fff; }
+  .cch-dark .cch-ico { background: rgba(255, 255, 255, .1); color: var(--ember-200); }
+  .cch-dark .cch-t { color: #fff; font-family: var(--font-display); font-size: var(--t-md); font-weight: 700; }
+
+  .cmore-h { margin: 2rem 0 .75rem .25rem; font-size: var(--t-3xs); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+  .cmore { display: grid; gap: .625rem; }
+  .cmore-i { display: grid; gap: .375rem; padding: 1.125rem 1.25rem; border-radius: var(--r-xl); background: var(--paper-2); color: inherit; transition: background var(--fast) var(--ease); }
+  .cmore-i:hover { background: var(--paper); color: inherit; }
+  .cmore-t { font-family: var(--font-display); font-weight: 700; font-size: var(--t-base); letter-spacing: -.015em; }
+  .cmore-b { font-size: var(--t-xs); color: var(--ink-3); line-height: 1.55; }
+  .cmore-l { margin-top: .25rem; font-size: var(--t-xs); justify-self: start; }
+
+  .cform {
+    padding: clamp(1.5rem, 4vw, 3rem);
+    border-radius: var(--r-2xl);
+    background: var(--paper);
+    box-shadow: var(--shadow-sm);
+  }
+  .cform-t { margin: .75rem 0 1.75rem; }
+</style>

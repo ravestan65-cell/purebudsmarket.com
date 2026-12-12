@@ -1,0 +1,122 @@
+---
+import { DEFAULT_REGION, url } from '../config/regions';
+import { useTranslations } from '../i18n';
+import { categoryImage } from '../data/products';
+import { CATEGORIES, tx } from '../data/taxonomy';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+
+// The 404 is served from the site root, so it uses the default English region.
+const region = DEFAULT_REGION;
+const t = useTranslations(region.lang);
+void categoryImage;
+
+const links = [
+  { label: t('nav.shopAll'), href: url(region, 'shop'), icon: 'leaf' },
+  { label: t('nav.deals'), href: url(region, 'collection/deals'), icon: 'sparkle' },
+  { label: t('nav.labReports'), href: url(region, 'lab-reports'), icon: 'flask' },
+  { label: t('blog.title'), href: url(region, 'blog'), icon: 'document' },
+  { label: t('nav.faq'), href: url(region, 'faq'), icon: 'chat' },
+];
+
+const cats = CATEGORIES.map((c) => ({
+  label: tx(c.name, region.lang),
+  href: url(region, `category/${c.slug}`),
+  icon: c.icon,
+}));
+---
+<Base region={region} title={t('notfound.title')} description={t('notfound.sub')} path="" noindex>
+  <section class="wrap nf-wrap">
+    <div class="nf">
+      <span class="nf-glow" aria-hidden="true"></span>
+      <p class="nf-code" aria-hidden="true">4<span class="nf-leaf"><Icon name="leaf" size={64} stroke={1.3} /></span>4</p>
+      <p class="eyebrow">{t('notfound.title')}</p>
+      <h1 class="h1 nf-t">{t('notfound.title')}</h1>
+      <p class="nf-sub">{t('notfound.sub')}</p>
+      <div class="nf-cta">
+        <a class="btn btn-lg" href={url(region, 'shop')}>
+          {t('notfound.cta')} <Icon name="arrowRight" size={16} />
+        </a>
+        <a class="btn btn-ghost btn-lg" href={region.prefix || '/'}>{t('nav.home')}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section-tight">
+    <p class="nf-l">{t('notfound.popular')} — {t('nav.categories')}</p>
+    <div class="nf-cats">
+      {cats.map((c) => (
+        <a class="nf-cat" href={c.href}>
+          <span class="nf-cat-ico"><Icon name={c.icon} size={20} /></span>
+          <span class="nf-cat-t">{c.label}</span>
+          <span class="nf-cat-go"><Icon name="arrowRight" size={14} /></span>
+        </a>
+      ))}
+    </div>
+
+    <div class="nf-links">
+      {links.map((l) => (
+        <a class="pill" href={l.href}>
+          <Icon name={l.icon} size={14} />
+          {l.label}
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf-wrap { padding-top: clamp(1rem, 3vw, 2rem); }
+  .nf {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: clamp(2.5rem, 6vw, 5rem) clamp(1.5rem, 5vw, 4rem);
+    border-radius: var(--r-2xl);
+    background: var(--paper-2);
+  }
+  .nf-glow { position: absolute; z-index: -1; top: -40%; left: 50%; transform: translateX(-50%); width: min(720px, 90%); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, var(--ember-100), transparent); }
+  .nf-code {
+    display: flex;
+    align-items: center;
+    gap: .1em;
+    font-family: var(--font-display);
+    font-size: clamp(5rem, 16vw, 10rem);
+    font-weight: 800;
+    letter-spacing: -.06em;
+    line-height: .9;
+    color: var(--ember-800);
+    margin-bottom: 1.5rem;
+  }
+  .nf-leaf { display: grid; place-items: center; width: .82em; height: .82em; border-radius: 50%; background: var(--ember-900); color: var(--ember-100); }
+  .nf-leaf :global(svg) { width: 55%; height: 55%; }
+  .nf-t { margin-top: .875rem; }
+  .nf-sub { margin-top: 1rem; color: var(--ink-2); max-width: 50ch; font-size: var(--t-md); line-height: 1.65; }
+  .nf-cta { display: flex; justify-content: center; gap: .625rem; flex-wrap: wrap; margin-top: 2rem; }
+
+  .nf-l { font-size: var(--t-3xs); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 1rem; }
+  .nf-cats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
+  .nf-cat {
+    display: flex;
+    align-items: center;
+    gap: .875rem;
+    padding: 1rem 1.125rem;
+    border-radius: var(--r-xl);
+    background: var(--paper);
+    color: var(--ink);
+    transition: box-shadow var(--mid) var(--ease), transform var(--mid) var(--ease);
+  }
+  .nf-cat:hover { color: var(--ink); box-shadow: var(--shadow); transform: translateY(-2px); }
+  .nf-cat-ico { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: var(--r-btn); background: var(--ember-50); color: var(--ember-700); }
+  .nf-cat-t { font-family: var(--font-display); font-weight: 700; font-size: var(--t-sm); letter-spacing: -.01em; }
+  .nf-cat-go { display: grid; place-items: center; width: 32px; height: 32px; margin-left: auto; flex: none; border-radius: var(--r-btn); background: var(--paper-2); color: var(--ink-3); transition: background var(--fast) var(--ease), color var(--fast) var(--ease); }
+  .nf-cat:hover .nf-cat-go { background: var(--ember-900); color: #fff; }
+  .nf-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; }
+
+  @media (max-width: 960px) { .nf-cats { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 480px) { .nf-cats { grid-template-columns: 1fr; } }
+</style>

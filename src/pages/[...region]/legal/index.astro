@@ -1,0 +1,104 @@
+---
+import { getRegion, regionPaths, url } from '../../../config/regions';
+import { formatDate, useTranslations } from '../../../i18n';
+import { LEGAL_DOCS, LEGAL_GROUPS, L } from '../../../data/content';
+import Base from '../../../layouts/Base.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import Icon from '../../../components/Icon.astro';
+import PageHero from '../../../components/PageHero.astro';
+
+export function getStaticPaths() { return regionPaths(); }
+
+const region = getRegion(Astro.params.region);
+const t = useTranslations(region.lang);
+const lang = region.lang;
+---
+<Base region={region} title={t('nav.legal')} description={t('footer.disclaimer').slice(0, 160)} path="legal">
+  <div class="wrap"><Breadcrumbs region={region} items={[{ label: t('nav.legal') }]} /></div>
+
+  <PageHero
+    eyebrow={t('footer.legalCol')}
+    title={t('nav.legal')}
+    sub={`Every policy that governs buying from Pure Buds Market, in one place. ${LEGAL_DOCS.length} documents covering terms, privacy, delivery, refunds, age verification, laboratory testing and the legal status of our range in each market.`}
+  >
+    <div slot="aside" class="lcount">
+      <span class="lcount-v">{LEGAL_DOCS.length}</span>
+      <span class="lcount-l">documents in {LEGAL_GROUPS.length} groups</span>
+    </div>
+  </PageHero>
+
+  <section class="wrap section-tight lgroups">
+    {LEGAL_GROUPS.map((group) => {
+      const docs = LEGAL_DOCS.filter((d) => d.group === group.id);
+      if (!docs.length) return null;
+      return (
+        <div class="lgroup">
+          <div class="lgroup-head">
+            <h2 class="h3 lgroup-t">{L(group.label, lang)}</h2>
+            <span class="lgroup-n">{docs.length}</span>
+          </div>
+          <ul class="llist">
+            {docs.map((doc) => (
+              <li>
+                <a class="ldoc" href={url(region, `legal/${doc.slug}`)}>
+                  <span class="ldoc-i"><Icon name={doc.icon} size={18} /></span>
+                  <span class="ldoc-b">
+                    <strong>{L(doc.title, lang)}</strong>
+                    <em>{L(doc.summary, lang)}</em>
+                    <span class="ldoc-m">
+                      {t('common.lastUpdated')}: {formatDate(doc.updated, region)} · {doc.sections.length} sections
+                    </span>
+                  </span>
+                  <span class="ldoc-go"><Icon name="arrowRight" size={15} /></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
+    })}
+  </section>
+
+  <section class="wrap section-tight">
+    <div class="notice lwarn">
+      <span class="lwarn-ico"><Icon name="warning" size={18} /></span>
+      <div>
+        <p class="lwarn-t">These documents are a template</p>
+        <p class="lwarn-b">
+          They were drafted as a professional starting point and are not legal advice.
+          Have qualified counsel in each market review and adapt them, and fill in every
+          bracketed placeholder, before this store takes a single order.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lcount { justify-self: end; display: grid; gap: .5rem; padding: 1.5rem 1.75rem; border-radius: var(--r-xl); background: var(--paper); box-shadow: var(--shadow-sm); max-width: 240px; }
+  .lcount-v { font-family: var(--font-display); font-size: clamp(2.75rem, 5vw, 4rem); font-weight: 800; letter-spacing: -.05em; line-height: .9; color: var(--ember-700); }
+  .lcount-l { font-size: var(--t-sm); color: var(--ink-3); }
+  @media (max-width: 860px) { .lcount { justify-self: start; } }
+
+  .lgroups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; align-items: start; }
+  .lgroup { padding: clamp(1.25rem, 2.5vw, 1.75rem); border-radius: var(--r-2xl); background: var(--paper); }
+  .lgroup-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; padding-inline: .5rem; }
+  .lgroup-n { min-width: 32px; padding: .25rem .625rem; border-radius: var(--r-full); background: var(--paper-2); font-size: var(--t-xs); font-weight: 700; color: var(--ink-3); text-align: center; }
+  .llist { display: grid; gap: .25rem; }
+  .ldoc { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding: .875rem .75rem; border-radius: var(--r-lg); color: inherit; transition: background var(--fast) var(--ease); }
+  .ldoc:hover { background: var(--paper-2); color: inherit; }
+  .ldoc-i { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: var(--r-btn); background: var(--ember-50); color: var(--ember-700); }
+  .ldoc-b { display: grid; gap: .25rem; }
+  .ldoc-b strong { font-family: var(--font-display); font-size: var(--t-base); font-weight: 700; letter-spacing: -.015em; }
+  .ldoc-b em { font-style: normal; font-size: var(--t-xs); color: var(--ink-2); line-height: 1.55; }
+  .ldoc-m { font-size: var(--t-2xs); color: var(--ink-3); }
+  .ldoc-go { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: var(--r-btn); background: var(--paper-2); transition: background var(--fast) var(--ease), color var(--fast) var(--ease); }
+  .ldoc:hover .ldoc-go { background: var(--ember-900); color: #fff; }
+  @media (max-width: 960px) { .lgroups { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .ldoc-go { display: none; } .ldoc { grid-template-columns: auto minmax(0, 1fr); } }
+
+  .lwarn { display: flex; align-items: flex-start; gap: 1rem; padding: 1.25rem 1.5rem; border-radius: var(--r-xl); }
+  .lwarn-ico { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: var(--r-btn); background: var(--paper); color: var(--lemon-700); }
+  .lwarn-t { font-family: var(--font-display); font-weight: 700; font-size: var(--t-base); color: var(--ink); }
+  .lwarn-b { font-size: var(--t-sm); color: var(--ink-2); margin-top: .25rem; max-width: 84ch; line-height: 1.6; }
+</style>

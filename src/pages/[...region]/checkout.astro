@@ -1,0 +1,92 @@
+---
+import { getRegion, regionPaths } from '../../config/regions';
+import { dictSubset, useTranslations } from '../../i18n';
+import Base from '../../layouts/Base.astro';
+import CheckoutFlow from '../../components/svelte/CheckoutFlow.svelte';
+
+export function getStaticPaths() { return regionPaths(); }
+
+const region = getRegion(Astro.params.region);
+const t = useTranslations(region.lang);
+const dict = dictSubset(region.lang, [
+  'checkout.', 'ship.', 'pay.', 'cart.', 'common.',
+  // the confirmation / could-not-send dialog
+  'form.',
+  'confirm.deliverTo', 'product.deliveryEst',
+]);
+const regionInfo = {
+  code: region.code, prefix: region.prefix, locale: region.locale,
+  currency: region.currency, symbol: region.symbol, symbolPosition: region.symbolPosition,
+  rate: region.rate, freeShipping: region.freeShipping, shippingFee: region.shippingFee,
+  tax: region.tax, minAge: region.minAge,
+  deliveryMin: region.delivery[0], deliveryMax: region.delivery[1],
+};
+---
+<Base region={region} title={t('checkout.title')} description={t('checkout.title')} path="checkout" noindex>
+  <header class="pband">
+    <div class="wrap pband-in">
+      <div>
+        <p class="eyebrow">{t('common.checkout')}</p>
+        <h1 class="h1">{t('checkout.title')}</h1>
+      </div>
+      <div class="pband-side">
+        <ol class="trail" aria-label={t('checkout.title')}>
+          <li class="trail-done">{t('nav.cart')}</li>
+          <li class="trail-on" aria-current="step">{t('common.checkout')}</li>
+          <li><span class="sr-only">{t('confirm.title')}</span></li>
+        </ol>
+        <p class="pband-note">{region.currency} · {Math.round(region.tax * 100)}% {t('common.tax')} · {region.delivery[0]}–{region.delivery[1]} d</p>
+      </div>
+    </div>
+  </header>
+  <section class="wrap section-tight">
+    <CheckoutFlow client:load region={regionInfo} dict={dict} />
+  </section>
+</Base>
+<style>
+  .pband { padding-block: clamp(1.5rem, 3.5vw, 2.5rem) clamp(.5rem, 1.5vw, 1rem); }
+  .pband-in { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.25rem; flex-wrap: wrap; }
+  .pband h1 { margin-top: .75rem; font-size: clamp(2.25rem, 5vw, 3.75rem); }
+  .pband-side { display: grid; justify-items: end; gap: .625rem; }
+  .pband-note { font-size: var(--t-2xs); font-weight: 600; color: var(--ink-3); padding: .3125rem .75rem; border-radius: var(--r-full); background: var(--paper); }
+
+  /* bag → checkout → done */
+  .trail { display: flex; align-items: center; gap: .375rem; counter-reset: trail; }
+  .trail li {
+    counter-increment: trail;
+    display: inline-flex;
+    align-items: center;
+    gap: .4375rem;
+    font-size: var(--t-xs);
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+  .trail li::before {
+    content: counter(trail);
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--paper-3);
+    color: var(--ink-2);
+    font-size: var(--t-3xs);
+    font-weight: 700;
+  }
+  .trail li + li { padding-left: 1.75rem; position: relative; }
+  .trail li + li::after {
+    content: "";
+    position: absolute;
+    left: .375rem;
+    top: 50%;
+    width: 1rem;
+    height: 1.5px;
+    border-radius: 2px;
+    background: var(--line);
+  }
+  .trail-done { color: var(--ember-700) !important; }
+  .trail-done::before { content: "✓" !important; background: var(--ember-100) !important; color: var(--ember-800) !important; }
+  .trail-on { color: var(--ink) !important; }
+  .trail-on::before { background: var(--ember-900) !important; color: #fff !important; }
+  @media (max-width: 640px) { .pband-side { justify-items: start; } .trail li:not(.trail-on) { font-size: 0; gap: 0; } }
+</style>

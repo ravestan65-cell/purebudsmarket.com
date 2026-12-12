@@ -1,0 +1,57 @@
+---
+import { DEFAULT_REGION, REGIONS, getRegion, url } from '../../../config/regions';
+import { useTranslations } from '../../../i18n';
+import { byCategory, categoryImage, productsFor } from '../../../data/products';
+import { CATEGORIES, CATEGORY_BY_ID, tx } from '../../../data/taxonomy';
+import categoryCopy from '../../../data/category-copy.json';
+import Base from '../../../layouts/Base.astro';
+import ShopLayout from '../../../components/ShopLayout.astro';
+
+export function getStaticPaths() {
+  const paths = [];
+  for (const r of REGIONS) {
+    for (const c of CATEGORIES) {
+      paths.push({
+        params: { region: r.code === DEFAULT_REGION.code ? undefined : r.code, slug: c.slug },
+        props: { categoryId: c.id },
+      });
+    }
+  }
+  return paths;
+}
+
+const { categoryId } = Astro.props;
+const region = getRegion(Astro.params.region);
+const t = useTranslations(region.lang);
+const lang = region.lang;
+const category = CATEGORY_BY_ID.get(categoryId)!;
+const products = byCategory(productsFor(region), categoryId);
+
+const name = tx(category.name, lang);
+const blurb = tx(category.blurb, lang);
+// Zamnesia's own intro paragraph for this shop, when the scrape captured one.
+const COPY = categoryCopy as Record<string, { name: string; description: string; size: number }>;
+const intro = COPY[category.slug]?.description;
+---
+
+<Base
+  region={region}
+  title={`${name} — ${t('nav.shop')}`}
+  description={`${blurb} ${t('shop.sub')}`}
+  path={`category/${category.slug}`}
+  image={categoryImage(categoryId)}
+>
+  <ShopLayout
+    region={region}
+    title={name}
+    sub={blurb}
+    intro={intro}
+    products={products}
+    lockCategory={categoryId}
+    heroImage={categoryImage(categoryId)}
+    crumbs={[
+      { label: t('nav.shop'), href: url(region, 'shop') },
+      { label: name },
+    ]}
+  />
+</Base>

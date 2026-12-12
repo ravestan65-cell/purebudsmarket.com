@@ -1,0 +1,27 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# environment
+.env
+.dev.vars
+.env.production
+.env.local
+
+# logs
+npm-debug.log*
+yarn-error.log*
+
+# macOS
+.DS_Store
+
+# Portable PD Cash integration blueprint. Kept out of version control on
+# purpose: it is a self-contained kit meant to be copied into other projects,
+# not a dependency of this site. See pdcash-integration/README.md.
+pdcash-integration/
+
+# image harvest scratch
+scripts/.harvest-failed.json

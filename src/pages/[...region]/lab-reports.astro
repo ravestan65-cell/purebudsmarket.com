@@ -1,0 +1,105 @@
+---
+import { getRegion, regionPaths, url } from '../../config/regions';
+import { DICT_KEYS, dictSubset, useTranslations } from '../../i18n';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Icon from '../../components/Icon.astro';
+import PageHero from '../../components/PageHero.astro';
+import LabReports from '../../components/svelte/LabReports.svelte';
+
+export function getStaticPaths() { return regionPaths(); }
+
+const region = getRegion(Astro.params.region);
+const t = useTranslations(region.lang);
+const dict = dictSubset(region.lang, [...DICT_KEYS.lab]);
+const regionInfo = {
+  code: region.code, prefix: region.prefix, locale: region.locale, currency: region.currency,
+  symbol: region.symbol, symbolPosition: region.symbolPosition, rate: region.rate,
+  freeShipping: region.freeShipping, shippingFee: region.shippingFee, tax: region.tax,
+  minAge: region.minAge, deliveryMin: region.delivery[0], deliveryMax: region.delivery[1],
+};
+
+const panels = [
+  { icon: 'flask', t: 'Cannabinoid potency', b: 'THC, THCA, CBD, CBDA and minor cannabinoids by HPLC. Total THC uses the 0.877 decarboxylation factor.' },
+  { icon: 'leaf', t: 'Terpene profile', b: 'Dominant terpenes by GC-MS. Quality information, not a safety panel.' },
+  { icon: 'warning', t: 'Residual pesticides', b: 'LC-MS/MS and GC-MS/MS against category I and II action limits.' },
+  { icon: 'shield', t: 'Heavy metals', b: 'Lead, cadmium, mercury and arsenic by ICP-MS, with tighter limits for inhaled products.' },
+  { icon: 'drop', t: 'Residual solvents', b: 'Extracts screened against ICH Q3C solvent classes as applied in USP <467>.' },
+  { icon: 'package', t: 'Microbials & water activity', b: 'Total yeast and mould, Aspergillus, aflatoxins and ochratoxin A; flower held at or below 0.65 aw.' },
+];
+---
+<Base region={region} title={t('lab.title')} description={t('lab.sub')} path="lab-reports">
+  <div class="wrap"><Breadcrumbs region={region} items={[{ label: t('nav.labReports') }]} /></div>
+
+  <PageHero eyebrow={t('nav.compliance')} title={t('lab.title')} sub={t('lab.sub')} tone="forest">
+    <Fragment slot="actions">
+      <a class="btn btn-light" href="#register">{t('nav.labReports')} <Icon name="arrowRight" size={15} /></a>
+      <a class="btn btn-onDark" href={url(region, 'legal/lab-testing-policy')}>{t('nav.legal')}</a>
+    </Fragment>
+    <div slot="aside" class="lrbadge">
+      <span class="lrbadge-ico"><Icon name="flask" size={26} /></span>
+      <span class="lrbadge-v">ISO 17025</span>
+      <span class="lrbadge-l">{panels.length} test panels on every batch</span>
+    </div>
+  </PageHero>
+
+  <!-- what gets tested -->
+  <section class="wrap section-tight">
+    <div class="lrpanels">
+      {panels.map((p, i) => (
+        <div class="lrp">
+          <div class="lrp-top">
+            <span class="lrp-ico"><Icon name={p.icon} size={20} /></span>
+            <span class="lrp-n">{String(i + 1).padStart(2, '0')}</span>
+          </div>
+          <h2 class="h4 lrp-t">{p.t}</h2>
+          <p class="lrp-b">{p.b}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- the register -->
+  <section class="wrap section-tight" id="register">
+    <div class="lrreg">
+      <div class="lrreg-h">
+        <p class="eyebrow">{t('lab.batch')}</p>
+        <h2 class="h2">{t('nav.labReports')}</h2>
+      </div>
+      <LabReports client:visible region={regionInfo} dict={dict} />
+    </div>
+  </section>
+
+  <section class="wrap section-tight">
+    <div class="notice lrnote">
+      <strong>Demo certificates.</strong> Batch numbers, test dates and laboratories on this page are
+      generated for the template. Replace them with your real COA records and PDF links before launch —
+      the register is driven by the catalogue, so every product automatically gets a row.
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lrbadge { justify-self: end; display: grid; justify-items: start; gap: .375rem; padding: 1.5rem 1.75rem; border-radius: var(--r-xl); background: rgba(255, 255, 255, .07); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); max-width: 260px; }
+  .lrbadge-ico { display: grid; place-items: center; width: 52px; height: 52px; border-radius: var(--r-btn); background: var(--ember-100); color: var(--ember-900); margin-bottom: .5rem; }
+  .lrbadge-v { font-family: var(--font-display); font-size: 1.75rem; font-weight: 800; letter-spacing: -.035em; color: #fff; }
+  .lrbadge-l { font-size: var(--t-sm); color: rgba(255, 255, 255, .65); }
+  @media (max-width: 860px) { .lrbadge { justify-self: start; } }
+
+  .lrpanels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .lrp { display: flex; flex-direction: column; gap: .5rem; padding: 1.75rem 1.5rem; border-radius: var(--r-xl); background: var(--paper); transition: box-shadow var(--mid) var(--ease), transform var(--mid) var(--ease); }
+  .lrp:hover { box-shadow: var(--shadow); transform: translateY(-3px); }
+  .lrp-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: .75rem; }
+  .lrp-ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--r-btn); background: var(--ember-50); color: var(--ember-700); }
+  .lrp-n { font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; letter-spacing: -.04em; color: var(--ember-100); }
+  .lrp-t { letter-spacing: -.02em; }
+  .lrp-b { font-size: var(--t-sm); color: var(--ink-3); line-height: 1.6; }
+  @media (max-width: 960px) { .lrpanels { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .lrpanels { grid-template-columns: 1fr; } }
+
+  .lrreg { padding: clamp(1.25rem, 3.5vw, 2.75rem); border-radius: var(--r-2xl); background: var(--paper); }
+  .lrreg-h { margin-bottom: 1.5rem; }
+  .lrreg-h h2 { margin-top: .625rem; }
+  .lrnote { padding: 1.125rem 1.5rem; border-radius: var(--r-xl); line-height: 1.6; }
+  .lrnote strong { color: var(--ink); }
+</style>

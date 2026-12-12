@@ -1,0 +1,30 @@
+---
+/**
+ * Real SVG country flag (from flag-icons, 4x3), served as a static asset.
+ *
+ * Emoji flags render inconsistently — Windows shows two-letter boxes — so the
+ * site uses proper artwork. The store is Europe-only, so in practice this
+ * renders the EU circle of stars; `.flag` styling lives in global.css so the
+ * Svelte islands can reuse it.
+ */
+interface Props {
+  code: string;
+  label?: string;
+  size?: number;
+  class?: string;
+}
+
+const { code, label, size = 18, class: className = '' } = Astro.props;
+---
+
+<img
+  class:list={['flag', className]}
+  src={`/images/flags/${code}.svg`}
+  alt={label ?? ''}
+  aria-hidden={label ? undefined : 'true'}
+  width={Math.round(size * 1.333)}
+  height={size}
+  loading="lazy"
+  decoding="async"
+  style={`--flag-h:${size}px`}
+/>

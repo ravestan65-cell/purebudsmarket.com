@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /cart
+Disallow: /*/cart
+Disallow: /checkout
+Disallow: /*/checkout
+Disallow: /order-confirmation
+Disallow: /*/order-confirmation
+Disallow: /account
+Disallow: /*/account
+
+Sitemap: https://purebudsmarket.com/sitemap-index.xml

@@ -1,0 +1,171 @@
+---
+/**
+ * The product card — the most repeated component on the site and the place
+ * the design system is most visible. Built to sit in a gapped `.pgrid`; it
+ * draws its own rounded white surface.
+ *
+ * Reading order, top to bottom:
+ *   1. image        — rounded square well, photo filling it edge to edge
+ *   2. tags         — sale / new / top pills in the top-left corner
+ *   3. brand        — small caps
+ *   4. name         — two lines max, fixed height so rows align
+ *   5. strain + format + stated figures — one chip row
+ *   6. rating       — always shown; a menu of 1,000 items needs the signal
+ *   7. price        — bold, with struck compare-at and size
+ *   8. Add          — compact forest "Add to Bag" pill in the price row,
+ *                     always labelled; full width under the price on phones
+ *
+ * Ships zero per-card JavaScript: add-to-cart and wishlist are plain buttons
+ * carrying a data payload, handled by one delegated listener in <CartDrawer/>.
+ */
+import type { Region } from '../config/regions';
+import { url } from '../config/regions';
+import { formatPrice, useTranslations } from '../i18n';
+import { localise, discountPct, type Product } from '../data/products';
+import { cardSpecs, sizeLabel } from '../data/specs';
+import Icon from './Icon.astro';
+
+interface Props {
+  product: Product;
+  region: Region;
+  compact?: boolean;
+  layout?: 'grid' | 'list';
+  eager?: boolean;
+  /** Adds its own 1px border for use outside a hairline grid. */
+  bordered?: boolean;
+  /** Rank number printed in the corner (best-seller lists). */
+  rank?: number;
+}
+
+const {
+  product: p, region, compact = false, layout = 'grid', eager = false, bordered = false, rank,
+} = Astro.props;
+const t = useTranslations(region.lang);
+const l = localise(p, region.lang);
+
+const link = url(region, `product/${p.slug}`);
+const off = discountPct(p);
+const multi = p.variants.length > 1;
+const size = sizeLabel(p.variants[0].label);
+const showSize = Boolean(size);
+const specs = cardSpecs(p, 4).filter((s) => s !== p.subtype).slice(0, 3);
+
+const payload = JSON.stringify({
+  slug: p.slug,
+  name: p.name,
+  brand: p.brand,
+  image: p.image,
+  category: p.category,
+  variantId: p.variants[0].id,
+  variantLabel: p.variants[0].label,
+  price: p.variants[0].price,
+  maxQty: Math.max(1, Math.min(p.stock, 20)),
+});
+---
+
+<article class:list={['pcard', layout === 'list' && 'pcard-list', compact && 'pcard-compact', bordered && 'pcard-bordered']}>
+  <div class="pcard-media">
+    <a href={link} class="pcard-imglink" tabindex="-1" aria-hidden="true">
+      <img
+        src={p.image}
+        alt={`${p.brand} ${p.name}`}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        fetchpriority={eager ? 'high' : 'auto'}
+        width="600"
+        height="600"
+        onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='/images/placeholder.svg'}"
+      />
+    </a>
+
+    <div class="pcard-badges">
+      {rank !== undefined && <span class="badge pcard-rank">#{rank}</span>}
+      {off !== null && <span class="badge badge-sale">−{off}%</span>}
+      {p.isNew && <span class="badge badge-new">{t('common.new')}</span>}
+      {p.featured && !p.isNew && <span class="badge badge-best">{t('common.bestseller')}</span>}
+      {!p.inStock && <span class="badge badge-out">{t('common.outOfStock')}</span>}
+    </div>
+
+    <button
+      class="pcard-wish"
+      data-wish={p.slug}
+      aria-pressed="false"
+      aria-label={t('product.addWishlist')}
+      title={t('product.addWishlist')}
+    >
+      <Icon name="heart" size={15} />
+    </button>
+  </div>
+
+  <div class="pcard-body">
+    <p class="pcard-brand">{p.brand}</p>
+    <h3 class="pcard-name"><a href={link}>{p.name}</a></h3>
+
+    <div class="pcard-meta">
+      {p.strainType && (
+        <span class:list={['chip', 'chip-strain', `chip-${p.strainType}`]}>
+          <i class:list={['sw', `sw-${p.strainType}`]} aria-hidden="true"></i>{l.strainName}
+        </span>
+      )}
+      <span class="chip chip-format">{p.subtype ?? l.categoryName}</span>
+      {specs.map((s) => <span class="chip chip-spec">{s}</span>)}
+    </div>
+
+    {layout === 'list' && p.description && <p class="pcard-desc clamp-2">{l.summary}</p>}
+
+    <!-- kept (hidden) without reviews so every card in a row lines up -->
+    <div class:list={['pcard-rating', !p.reviewCount && 'pcard-rating-none']}>
+      <span class="pcard-star" aria-hidden="true">★</span>
+      <span class="mono">{p.rating.toFixed(1)}</span>
+      <span class="pcard-rc">({p.reviewCount})</span>
+      {p.inStock && p.stock <= 10 && <span class="pcard-low">{t('common.limited')}</span>}
+    </div>
+
+    <div class="pcard-foot">
+      {p.compareAt && <s class="pcard-was">{formatPrice(p.compareAt, region)}</s>}
+      <div class="pcard-price">
+        {multi && <span class="pcard-from">{t('common.from')}</span>}
+        <span class="pcard-now">{formatPrice(p.price, region)}</span>
+        {showSize && <span class="pcard-size">{size}</span>}
+      </div>
+    </div>
+
+    {layout === 'list' && (
+      <a href={link} class="link-arrow pcard-view">
+        {t('common.viewProduct')}
+        <Icon name="arrowRight" size={14} />
+      </a>
+    )}
+  </div>
+
+  {p.inStock ? (
+    <button class="pcard-add" data-add={payload} aria-label={`${t('common.addToBag')}: ${p.name}`}>
+      <Icon name="plus" size={14} stroke={2.2} />
+      <span class="pcard-add-l">{t('common.addToBag')}</span>
+    </button>
+  ) : (
+    <span class="pcard-oos">{t('common.outOfStock')}</span>
+  )}
+</article>
+
+<style>
+  /* Card chrome is global (see global.css → PRODUCT CARD); only the pieces
+     unique to the server-rendered card live here. */
+  .pcard-star { color: var(--lemon-500); font-size: var(--t-xs); line-height: 1; }
+  .pcard-rc { color: var(--ink-4); }
+  .pcard-low {
+    margin-left: auto;
+    font-size: var(--t-3xs);
+    font-weight: 700;
+    color: var(--lemon-700);
+  }
+  .pcard-rank {
+    background: var(--ember-900);
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: var(--t-2xs);
+    font-weight: 800;
+    letter-spacing: 0;
+  }
+  .pcard-meta .chip-strain .sw { width: 6px; height: 6px; }
+</style>

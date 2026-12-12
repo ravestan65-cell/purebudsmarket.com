@@ -1,0 +1,34 @@
+---
+/** Five-star rating display with half-star precision. */
+interface Props {
+  value: number;
+  size?: number;
+  label?: string;
+}
+const { value, size = 14, label } = Astro.props;
+const pct = Math.max(0, Math.min(100, (value / 5) * 100));
+const id = `st-${Math.random().toString(36).slice(2, 9)}`;
+---
+
+<span class="stars-wrap" role="img" aria-label={label ?? `${value.toFixed(1)} / 5`}>
+  <svg width={size * 5 + 4} height={size} viewBox="0 0 84 16" aria-hidden="true">
+    <defs>
+      <linearGradient id={id}>
+        <stop offset={`${pct}%`} stop-color="var(--accent-500)" />
+        <stop offset={`${pct}%`} stop-color="var(--paper-3)" />
+      </linearGradient>
+    </defs>
+    <g fill={`url(#${id})`}>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <path
+          transform={`translate(${i * 17} 0)`}
+          d="M8 .8l2.1 4.4 4.8.6-3.5 3.4.9 4.8L8 11.7 3.7 14l.9-4.8L1.1 5.8l4.8-.6z"
+        />
+      ))}
+    </g>
+  </svg>
+</span>
+
+<style>
+  .stars-wrap { display: inline-flex; line-height: 0; }
+</style>

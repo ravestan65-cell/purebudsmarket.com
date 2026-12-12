@@ -1,0 +1,45 @@
+---
+import { getRegion, regionPaths } from '../../config/regions';
+import { DICT_KEYS, dictSubset, useTranslations } from '../../i18n';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import SearchPage from '../../components/svelte/SearchPage.svelte';
+
+export function getStaticPaths() { return regionPaths(); }
+
+const region = getRegion(Astro.params.region);
+const t = useTranslations(region.lang);
+const dict = dictSubset(region.lang, [...DICT_KEYS.shop, 'search.', 'nav.search', 'nav.shopAll']);
+const regionInfo = {
+  code: region.code, prefix: region.prefix, locale: region.locale, currency: region.currency,
+  symbol: region.symbol, symbolPosition: region.symbolPosition, rate: region.rate,
+  freeShipping: region.freeShipping, shippingFee: region.shippingFee, tax: region.tax,
+  minAge: region.minAge, deliveryMin: region.delivery[0], deliveryMax: region.delivery[1],
+};
+const popular = ['indica', 'live rosin', 'gummies', 'vape', 'pre-roll', 'CBD'];
+---
+<Base region={region} title={t('search.title')} description={t('search.typeToSearch')} path="search" noindex>
+  <div class="wrap"><Breadcrumbs region={region} items={[{ label: t('search.title') }]} /></div>
+  <header class="wrap">
+    <div class="pband">
+      <p class="eyebrow">{t('nav.search')}</p>
+      <h1 class="h1">{t('search.title')}</h1>
+      <p class="pband-sub">{t('search.typeToSearch')}</p>
+    </div>
+  </header>
+  <section class="wrap section-tight">
+    <SearchPage client:load region={regionInfo} dict={dict} popular={popular} />
+  </section>
+</Base>
+<style>
+  .pband {
+    padding: clamp(1.75rem, 4vw, 3rem) clamp(1.5rem, 4vw, 3.5rem);
+    border-radius: var(--r-2xl);
+    background:
+      radial-gradient(120% 140% at 100% 0%, var(--ember-50) 0%, transparent 55%),
+      var(--paper);
+  }
+  .pband h1 { margin-top: .875rem; }
+  .pband-sub { margin-top: .75rem; color: var(--ink-2); font-size: var(--t-md); max-width: 58ch; }
+  @media (max-width: 720px) { .pband { border-radius: var(--r-xl); } }
+</style>
