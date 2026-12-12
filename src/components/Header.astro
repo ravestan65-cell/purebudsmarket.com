@@ -2,7 +2,7 @@
 /**
  * Site header — an editorial, centred masthead, on forest green.
  *
- * The three bars sit on one forest green ground (--ember-950/900); the
+ * The three bars sit on one forest green ground (--ember-700, ribbon --ember-800); the
  * lemon (--lime) is spent sparingly: the brandmark tile, the bag, the hover
  * underline and the mega-menu icons. Layout is unchanged.
  *
@@ -219,7 +219,7 @@ const [shopItem, ...restNav] = nav;
     position: sticky;
     top: calc(-1 * var(--ribbon-h));
     z-index: 80;
-    background: rgba(18, 51, 31, .92);
+    background: rgba(36, 94, 61, .95);   /* --ember-700 */
     color: #fff;
     backdrop-filter: saturate(1.4) blur(14px);
     -webkit-backdrop-filter: saturate(1.4) blur(14px);
@@ -229,7 +229,7 @@ const [shopItem, ...restNav] = nav;
   /* ---- 1. ribbon ---- */
   .ribbon {
     height: var(--ribbon-h);
-    background: var(--ember-900);
+    background: var(--ember-800);
     color: rgba(255, 255, 255, .7);
     font-size: var(--t-2xs);
     font-weight: 500;
@@ -298,8 +298,8 @@ const [shopItem, ...restNav] = nav;
     transition: box-shadow var(--fast) var(--ease), color var(--fast) var(--ease);
   }
   .quick-link:hover { color: #fff; box-shadow: inset 0 -2px 0 var(--lime); }
-  .quick-deals { color: var(--lemon-300); }
-  .quick-deals:hover { color: var(--lemon-200); box-shadow: inset 0 -2px 0 var(--lemon-400); }
+  .quick-deals { color: var(--lemon-100); }
+  .quick-deals:hover { color: var(--lemon-50); box-shadow: inset 0 -2px 0 var(--lemon-400); }
   @media (max-width: 1240px) { .quick-link:nth-child(5) { display: none; } }
   @media (max-width: 1120px) { .quick-link:nth-child(3) { display: none; } }
 
@@ -313,8 +313,8 @@ const [shopItem, ...restNav] = nav;
     color: rgba(255, 255, 255, .85);
   }
   .mast-search :global(.strigger:hover) { box-shadow: inset 0 0 0 1px var(--lime), var(--shadow-leaf); }
-  .mast-search :global(.strigger-text) { color: rgba(255, 255, 255, .6); }
-  .mast-search :global(.strigger-kbd) { background: rgba(255, 255, 255, .12); color: rgba(255, 255, 255, .7); }
+  .mast-search :global(.strigger-text) { color: rgba(255, 255, 255, .9); }
+  .mast-search :global(.strigger-kbd) { background: rgba(0, 0, 0, .16); color: rgba(255, 255, 255, .85); }
 
   .act-cart :global(.cartlink) { border-color: var(--lime); color: #fff; }
   .act-cart :global(.cartlink:hover) { color: #fff; }
@@ -337,7 +337,7 @@ const [shopItem, ...restNav] = nav;
   .act-cart { margin-left: .375rem; }
 
   /* ---- 3. nav ---- */
-  .navbar { position: relative; background: var(--ember-950); border-top: 1px solid rgba(255, 255, 255, .08); }
+  .navbar { position: relative; background: var(--ember-700); border-top: 1px solid rgba(255, 255, 255, .08); }
   .nav { display: flex; justify-content: center; height: 48px; }
   .nav-list { display: flex; align-items: stretch; gap: .25rem; min-width: 0; }
 
