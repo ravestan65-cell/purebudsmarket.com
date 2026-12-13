@@ -366,14 +366,14 @@ export const en = {
   /* --- payment methods --- */
   // heading names the section without implying a selection.
   'pay.method': 'Payment',
-  'pay.card': 'Card',
-  'pay.cardNote': 'Credit or debit card',
-  'pay.applePay': 'Apple Pay',
-  'pay.applePayNote': 'Confirm with Face ID or Touch ID',
   'pay.cashApp': 'Cash App',
   'pay.cashAppNote': 'Pay with your Cash App balance',
+  'pay.zelle': 'Zelle',
+  'pay.zelleNote': 'Send directly from your bank app',
   'pay.chime': 'Chime',
   'pay.chimeNote': 'Pay with your Chime account',
+  'pay.appleCash': 'Apple Cash',
+  'pay.appleCashNote': 'Send via Apple Cash in Messages',
   'pay.howItWorks': 'Pick how you would like to pay, place your order, and we will email you the payment details for that method straight away.',
   'pay.secure': 'Secure checkout',
   'pay.redirecting': 'Taking you to secure checkout…',
@@ -395,6 +395,7 @@ export const en = {
   'checkout.placeOrderNote': 'No payment is taken now — you will receive payment instructions by email.',
   // Our payment provider will not raise an invoice below this value.
   'checkout.belowMinimum': 'Minimum order is ${min}. Please add a little more to your bag to check out.',
+  'checkout.deliveryNotice': 'Delivery within 30 minutes from time of order',
   'checkout.title': 'Checkout',
   'checkout.contact': 'Contact',
   'checkout.delivery': 'Delivery address',

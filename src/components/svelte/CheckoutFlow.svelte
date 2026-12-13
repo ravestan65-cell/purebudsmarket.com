@@ -50,10 +50,10 @@
    * proportions or those numbers need updating with it.
    */
   const PAYMENTS = $derived([
-    { id: 'card',      label: t('pay.card'),      note: t('pay.cardNote'),      logo: '/media/pay/card.svg',      w: 142, h: 56 },
-    { id: 'applepay',  label: t('pay.applePay'),  note: t('pay.applePayNote'),  logo: '/media/pay/applepay.svg',  w: 112, h: 56 },
-    { id: 'cashapp',   label: t('pay.cashApp'),   note: t('pay.cashAppNote'),   logo: '/media/pay/cashapp.svg',   w: 142, h: 56 },
-    { id: 'chime',     label: t('pay.chime'),     note: t('pay.chimeNote'),     logo: '/media/pay/chime.svg',     w: 142, h: 56 },
+    { id: 'cashapp',    label: t('pay.cashApp'),    note: t('pay.cashAppNote'),    logo: '/media/pay/cashapp.svg',    w: 142, h: 56 },
+    { id: 'zelle',      label: t('pay.zelle'),      note: t('pay.zelleNote'),      logo: '/media/pay/zelle.svg',      w: 142, h: 56 },
+    { id: 'chime',      label: t('pay.chime'),      note: t('pay.chimeNote'),      logo: '/media/pay/chime.svg',      w: 142, h: 56 },
+    { id: 'applecash',  label: t('pay.appleCash'),  note: t('pay.appleCashNote'),  logo: '/media/pay/applecash.svg',  w: 142, h: 56 },
   ]);
 
   const discount = $derived($promo ? $cartSubtotal * ($promo.percent / 100) : 0);
@@ -341,6 +341,13 @@
     <input type="hidden" name="country" value={form.country} />
 
     <div class="kmain">
+      <div class="kdelivery-notice" role="status">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="10" cy="10" r="9" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M10 5v5l3.5 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        {t('checkout.deliveryNotice')}
+      </div>
       <!--
         The order floor, stated before the form rather than after it. Someone
         who deep-links here with a small basket should learn the order cannot
@@ -577,6 +584,20 @@
     background: var(--paper);
   }
   .kempty .btn { margin-top: .5rem; }
+
+  .kdelivery-notice {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    padding: .875rem 1.25rem;
+    border-radius: var(--r-xl);
+    background: var(--green-50, #e8f5e9);
+    color: var(--green-900, #1b5e20);
+    font-weight: 600;
+    font-size: .9375rem;
+    margin-bottom: 1rem;
+  }
+  .kdelivery-notice svg { flex-shrink: 0; }
 
   .klayout {
     display: grid;
