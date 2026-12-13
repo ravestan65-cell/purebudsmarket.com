@@ -71,19 +71,7 @@
     note: t(o.noteKey),
   })));
 
-  /**
-   * The shipping-method picker.
-   *
-   * Hidden, not removed. `form.shipping` stays pinned to DEFAULT_DELIVERY — the
-   * free tracked option — so the order still carries a real method and a real
-   * cost: `shippingMethod` and `shippingCost` are hidden inputs derived from
-   * it, and the summary rail still shows the Shipping line. Nothing about
-   * placing an order depends on the section being visible.
-   *
-   * Set this back to `true` to offer the paid upgrades again; the options
-   * themselves live in src/config/delivery.ts and were left untouched.
-   */
-  const SHOW_SHIPPING_OPTIONS = false;
+  const SHOW_SHIPPING_OPTIONS = true;
 
   const shippingCost = $derived(SHIPPING.find((s) => s.id === form.shipping)?.cost ?? 0);
   const tax = $derived((afterDiscount + shippingCost) * region.tax);
@@ -433,10 +421,10 @@
         </div>
       </section>
 
-      <!-- ──────────────────────────────────────────── 2. how fast it goes -->
+      <!-- ──────────────────────────────────────────── 3. how fast it goes -->
       {#if SHOW_SHIPPING_OPTIONS}
       <section class="kcard">
-        <h2 class="h4 kh"><span class="kstep" aria-hidden="true">2</span>{t('checkout.shippingMethod')}</h2>
+        <h2 class="h4 kh"><span class="kstep" aria-hidden="true">3</span>{t('checkout.shippingMethod')}</h2>
         <p class="khint">{t('ship.freeSelected')}</p>
         <div class="kopts">
           {#each SHIPPING as s}
@@ -455,9 +443,9 @@
       </section>
       {/if}
 
-      <!-- ───────────────────────────────────────────── 3. how they'll pay -->
+      <!-- ───────────────────────────────────────────── 4. how they'll pay -->
       <section class="kcard" class:kopts-error={errors.payment}>
-        <h2 class="h4 kh"><span class="kstep" aria-hidden="true">3</span>{t('pay.method')}</h2>
+        <h2 class="h4 kh"><span class="kstep" aria-hidden="true">4</span>{t('pay.method')}</h2>
         <p class="khint">{t('pay.methodSub')}</p>
         <div class="kopts kopts-pay">
           {#each PAYMENTS as p}

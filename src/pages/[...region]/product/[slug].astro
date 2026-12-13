@@ -22,7 +22,7 @@ import {
 } from '../../../data/products';
 import { productSpecs, sizeLabel } from '../../../data/specs';
 import { CATEGORY_BY_ID, STRAIN_BY_ID, SUBCATEGORY_BY_SLUG, tx } from '../../../data/taxonomy';
-import { DELIVERY_OPTIONS, SAME_DAY } from '../../../config/delivery';
+import { DELIVERY_OPTIONS, EXPRESS } from '../../../config/delivery';
 import Base from '../../../layouts/Base.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import ProductCard from '../../../components/ProductCard.astro';
@@ -290,7 +290,7 @@ const bars = [5, 4, 3, 2, 1].map((star) => {
         )}
 
         <ProductPanel client:load product={buyProduct} region={regionInfo} dict={dBuy}
-                      sameDayCost={SAME_DAY.cost} />
+                      sameDayCost={EXPRESS.cost} />
       </div>
     </div>
   </section>

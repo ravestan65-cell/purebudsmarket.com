@@ -351,17 +351,13 @@ export const en = {
 
   /* -------------------------------------------------------------- checkout */
   /* --- delivery options (single-page checkout) --- */
-  'ship.standard': 'Free standard tracked delivery',
-  'ship.standardNote': 'Delivered within 2–5 working days',
-  'ship.nextDay': 'Next-day delivery',
-  'ship.nextDayNote': 'Estimated delivery: tomorrow',
-  'ship.scheduled': 'Scheduled local delivery',
-  'ship.scheduledNote': 'Choose your preferred delivery window',
-  'ship.priority': 'Priority same-day delivery',
-  'ship.priorityNote': 'Delivered within 1–3 hours where available',
-  'ship.freeSelected': 'Free delivery is selected by default — upgrade only if you want it faster.',
-  'ship.sameDayFrom': 'Same-day delivery available from {amount}',
-  'ship.optionsTitle': 'Delivery options',
+  'ship.standard': 'Standard delivery',
+  'ship.standardNote': 'Delivered within 1 day',
+  'ship.express': 'Express delivery',
+  'ship.expressNote': 'Delivered within 30 minutes',
+  'ship.freeSelected': 'Standard delivery is free. Choose Express for 30-minute delivery.',
+  'ship.sameDayFrom': 'Express 30-minute delivery available from {amount}',
+  'ship.optionsTitle': 'Delivery method',
 
   /* --- payment methods --- */
   // heading names the section without implying a selection.
@@ -399,7 +395,7 @@ export const en = {
   'checkout.title': 'Checkout',
   'checkout.contact': 'Contact',
   'checkout.delivery': 'Delivery address',
-  'checkout.shippingMethod': 'Shipping method',
+  'checkout.shippingMethod': 'Delivery method',
   'checkout.payment': 'Payment',
   'checkout.review': 'Review',
   'checkout.ageConfirm': 'Age confirmation',

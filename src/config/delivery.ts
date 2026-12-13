@@ -35,14 +35,12 @@ export interface DeliveryOption {
  * is free and is what checkout pre-selects.
  */
 export const DELIVERY_OPTIONS: DeliveryOption[] = [
-  { id: 'standard',  cost: 0,  labelKey: 'ship.standard',  noteKey: 'ship.standardNote' },
-  { id: 'scheduled', cost: 10, labelKey: 'ship.scheduled', noteKey: 'ship.scheduledNote' },
-  { id: 'nextday',   cost: 13, labelKey: 'ship.nextDay',   noteKey: 'ship.nextDayNote' },
-  { id: 'priority',  cost: 20, labelKey: 'ship.priority',  noteKey: 'ship.priorityNote' },
+  { id: 'standard', cost: 0, labelKey: 'ship.standard', noteKey: 'ship.standardNote' },
+  { id: 'express',  cost: 7, labelKey: 'ship.express',  noteKey: 'ship.expressNote' },
 ];
 
 /** The option checkout starts on — the free one. */
 export const DEFAULT_DELIVERY = DELIVERY_OPTIONS[0].id;
 
-/** Same-day, the headline upgrade quoted on product pages. */
-export const SAME_DAY = DELIVERY_OPTIONS.find((o) => o.id === 'priority')!;
+/** Express delivery, the headline upgrade quoted on product pages. */
+export const EXPRESS = DELIVERY_OPTIONS.find((o) => o.id === 'express')!;
