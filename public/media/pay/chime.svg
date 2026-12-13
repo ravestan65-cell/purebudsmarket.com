@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="142" height="56" viewBox="0 0 142 56" fill="none">
+  <rect x="4" y="8" width="40" height="40" rx="10" fill="#1DBF73"/>
+  <path d="M24 18c-5.5 0-10 4.5-10 10s4.5 10 10 10 10-4.5 10-10-4.5-10-10-10zm-1.4 14.6l-3.6-3.6 1.4-1.4 2.2 2.2 4.6-4.6 1.4 1.4-6 6z" fill="#fff"/>
+  <text x="52" y="34" font-family="system-ui,-apple-system,sans-serif" font-size="14" font-weight="700" fill="#1DBF73">Chime</text>
+</svg>

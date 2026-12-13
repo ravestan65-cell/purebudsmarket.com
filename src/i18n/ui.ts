@@ -11,8 +11,8 @@ import type { LangCode } from '../config/regions';
 
 export const en = {
   /* ---------------------------------------------------------------- global */
-  'brand.tagline': 'Cannabis seeds, smartshop, headshop and vaporizers — shipped discreetly across Europe',
-  'brand.since': 'Pioneers in natural highs · since 2010',
+  'brand.tagline': 'Premium cannabis delivered discreetly across the USA',
+  'brand.since': 'Premium cannabis · since 2019',
 
   /* ------------------------------------------------------------------- nav */
   'nav.home': 'Home',
@@ -90,7 +90,7 @@ export const en = {
   'common.loadMore': 'Load more',
   'common.subtotal': 'Subtotal',
   'common.shipping': 'Shipping',
-  'common.tax': 'VAT',
+  'common.tax': 'Tax',
   'common.total': 'Total',
   'common.discount': 'Discount',
   'common.free': 'Free',
@@ -134,7 +134,7 @@ export const en = {
 
   /* -------------------------------------------------------------- age gate */
   'age.title': 'Are you {age} or older?',
-  'age.body': 'This store sells cannabis seeds, smartshop, headshop and vaporizer products intended for adults. You must be {age} or older to enter this site. We verify age again at checkout.',
+  'age.body': 'This store sells cannabis products intended for adults. You must be {age} or older to enter this site. We verify age again at checkout.',
   'age.yes': 'Yes, I am {age}+',
   'age.no': 'No, take me back',
   'age.remember': 'Remember me on this device for 30 days',
@@ -147,13 +147,13 @@ export const en = {
   'announce.saleShort': 'Deals updated daily',
   'announce.freeShip': 'Free discreet delivery from {amount}',
   'announce.labTested': 'Over 4,800 products from 130+ brands',
-  'announce.delivery': 'Shipped from the Netherlands in plain packaging — 2–5 working days',
+  'announce.delivery': 'Shipped in plain packaging — 2–5 working days',
   'announce.support': 'Multilingual support, seven days a week',
 
   /* ------------------------------------------------------------------ home */
-  'home.heroEyebrow': 'Seeds · Smartshop · Headshop · Vaporizers',
-  'home.heroTitle': 'Pioneers in natural highs, delivered discreetly',
-  'home.heroSub': 'Cannabis seeds from over a hundred seed banks, magic truffles and grow kits, smartshop botanicals, vaporizers and headshop gear — every order shipped in plain packaging.',
+  'home.heroEyebrow': 'Flower · Edibles · Vapes · Concentrates',
+  'home.heroTitle': 'Premium cannabis, delivered discreetly',
+  'home.heroSub': 'Premium cannabis flower, edibles, vapes, concentrates and more — every order shipped in plain packaging.',
   'home.heroCta': 'Shop the collection',
   'home.heroCta2': 'Best sellers',
   'home.spotlight': 'Editor’s pick',
@@ -178,11 +178,11 @@ export const en = {
   'home.why1': 'Genetics from the source',
   'home.why1Body': 'Seeds arrive in the breeder’s original sealed packs, stored cool and dark until dispatch. Every product page carries the breeder’s own data sheet — genetics, THC, flowering time and yield — exactly as stated.',
   'home.why2': 'Discreet, tracked delivery',
-  'home.why2Body': 'Plain packaging with no branding on the outside and a neutral sender name on the label. Tracked from our Rotterdam warehouse to your door.',
+  'home.why2Body': 'Plain packaging with no branding on the outside and a neutral sender name on the label. Tracked from our warehouse to your door.',
   'home.why3': 'Fifteen years of doing this',
-  'home.why3Body': 'Seeds are sold as collectable souvenirs and for preserving genetics, and we ship only where the law allows. Our shipping list is checked at checkout so you always know where you stand.',
+  'home.why3Body': 'We ship only where state law allows. Our shipping list is checked at checkout so you always know where you stand.',
   'home.why4': 'Real human support',
-  'home.why4Body': 'A trained European team on the phone and on email, usually answering within a few hours on working days. Real reviews from verified buyers on every product.',
+  'home.why4Body': 'A trained support team on the phone and on email, usually answering within a few hours on working days.',
   'home.journal': 'From the journal',
   'home.journalSub': 'Grow guides, strain stories and smartshop know-how.',
   'home.newsletter': 'Get 10% off your first order',
@@ -190,7 +190,7 @@ export const en = {
   'home.newsletterCta': 'Subscribe',
   'home.newsletterOk': 'Check your inbox to confirm your subscription.',
   'home.newsletterConsent': 'I agree to receive marketing email and accept the Privacy Policy.',
-  'home.statsTitle': 'Trusted by growers across America',
+  'home.statsTitle': 'Trusted by customers across America',
   'home.stat1': 'Orders delivered',
   'home.stat2': 'Average rating',
   'home.stat3': 'Brands stocked',
@@ -335,7 +335,7 @@ export const en = {
   'cart.freeShipProgress': 'You are {amount} away from free shipping',
   'cart.freeShipUnlocked': 'Free standard tracked delivery included',
   'cart.orderSummary': 'Order summary',
-  'cart.taxNote': 'VAT included in every price',
+  'cart.taxNote': 'Tax included in every price',
   'cart.secure': 'Secure checkout · encrypted end to end',
   'cart.drawerTitle': 'Added to your cart',
 
@@ -366,14 +366,14 @@ export const en = {
   /* --- payment methods --- */
   // heading names the section without implying a selection.
   'pay.method': 'Payment',
-  'pay.sepa': 'Bank transfer',
-  'pay.sepaNote': 'SEPA, from any European bank',
-  'pay.crypto': 'Crypto',
-  'pay.cryptoNote': 'Bitcoin, USDT and more',
+  'pay.card': 'Card',
+  'pay.cardNote': 'Credit or debit card',
   'pay.applePay': 'Apple Pay',
   'pay.applePayNote': 'Confirm with Face ID or Touch ID',
-  'pay.googlePay': 'Google Pay',
-  'pay.googlePayNote': 'Pay with a card saved to Google',
+  'pay.cashApp': 'Cash App',
+  'pay.cashAppNote': 'Pay with your Cash App balance',
+  'pay.chime': 'Chime',
+  'pay.chimeNote': 'Pay with your Chime account',
   'pay.howItWorks': 'Pick how you would like to pay, place your order, and we will email you the payment details for that method straight away.',
   'pay.secure': 'Secure checkout',
   'pay.redirecting': 'Taking you to secure checkout…',
@@ -389,8 +389,8 @@ export const en = {
   // The green reassurance strip under the method cards.
   'pay.securedNote': 'Nothing is charged on this site. After you place your order we send you the payment details for the method you chose, and delivery is dispatched once payment is confirmed.',
   'pay.emailDetailsNote': 'Check your email for payment details.',
-  'pay.cryptoOff': '10% off',
-  'pay.cryptoPerks': 'Crypto payments get priority shipping and 10% off.',
+  'pay.cryptoOff': '',
+  'pay.cryptoPerks': '',
   'checkout.orderSent': 'Order sent',
   'checkout.placeOrderNote': 'No payment is taken now — you will receive payment instructions by email.',
   // Our payment provider will not raise an invoice below this value.
@@ -410,7 +410,7 @@ export const en = {
   'checkout.pickup': 'Collection point',
   'checkout.pickupNote': 'Choose a locker or partner shop at the next step',
   'checkout.card': 'Card',
-  'checkout.bank': 'Bank transfer / SEPA',
+  'checkout.bank': 'Card payment',
   'checkout.crypto': 'Cryptocurrency',
   'checkout.cod': 'Cash on delivery',
   'checkout.cardNumber': 'Card number',
@@ -431,7 +431,7 @@ export const en = {
   'checkout.orderPlacedBody': 'Thank you — your order {n} is with us. A confirmation is on its way to your inbox with payment instructions.',
   'checkout.orderFailedTitle': 'Your order was not sent',
   'form.retry': 'Try again',
-  'form.failHelp': 'Nothing was lost — your details are still in the form. Try once more, or email us at info@purebudsmarket.com and we will pick it up from there.',
+  'form.failHelp': 'Nothing was lost — your details are still in the form. Try once more, or email us at purebudsmarket@gmail.com and we will pick it up from there.',
   'checkout.orderFailed': 'We could not send your order — nothing has been placed. Check your connection and try again, or contact us and we will take it manually.',
   'contact.failed': 'Your message could not be sent.',
 
@@ -512,15 +512,15 @@ export const en = {
   'blog.prevPost': 'Previous article',
 
   /* ---------------------------------------------------------------- market */
-  /* The store sells in Europe only; there is nothing to switch. */
-  'region.title': 'Europe',
-  'region.sub': 'We ship within Europe only, in countries where these products are lawful.',
+  /* The store sells in the USA only; there is nothing to switch. */
+  'region.title': 'United States',
+  'region.sub': 'We ship within the USA only, in states where these products are lawful.',
   'region.current': 'You are shopping',
   'region.change': 'Shipping information',
   'region.shipTo': 'Ship to',
   'region.language': 'Language',
   'region.currency': 'Currency',
-  'region.note': 'All prices are in US dollars, VAT included, and every order ships from inside the EU.',
+  'region.note': 'All prices are in US dollars. Every order ships from within the USA.',
 
   /* --------------------------------------------------------------- footer */
   'footer.shop': 'Shop',
@@ -533,7 +533,7 @@ export const en = {
   'footer.rights': 'All rights reserved.',
   'footer.disclaimer': 'These statements have not been evaluated by any medicines agency. Products are not intended to diagnose, treat, cure or prevent any disease. Keep out of reach of children. Use only where lawful.',
   'footer.ageWarning': '{age}+ only',
-  'footer.vatId': 'EIN',
+  'footer.taxId': 'EIN',
   'footer.regNo': 'Company reg.',
 
   /* ----------------------------------------------------------- misc pages */

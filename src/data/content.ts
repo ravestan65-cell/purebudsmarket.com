@@ -43,7 +43,7 @@ export const LEGAL_GROUPS: { id: string; label: L10n }[] = [
 
 /** Shown at the top of every legal page. */
 export const LEGAL_LANG_NOTICE: Record<LangCode, string> = {
-  en: 'This document is published in English and governed by the laws of the Netherlands. Pure Buds Market sells and ships within Europe only.',
+  en: 'This document is published in English and governed by the laws of the United States. Pure Buds Market sells and ships within the USA only.',
 };
 
 /* ------------------------------------------------------------------- blog */

@@ -15,16 +15,18 @@ export interface PaymentMethod {
   labelKey: UIKey;
   noteKey: UIKey;
   /** Glyph key handled in CheckoutFlow.svelte. */
-  icon: 'bank' | 'btc' | 'apple' | 'google';
+  icon: 'bank' | 'apple';
 }
 
 export const PAYMENT_METHODS: PaymentMethod[] = [
-  { id: 'sepa',   labelKey: 'pay.sepa',   noteKey: 'pay.sepaNote',   icon: 'bank' },
-  { id: 'crypto',  labelKey: 'pay.crypto',  noteKey: 'pay.cryptoNote',  icon: 'btc' },
+  { id: 'card',     labelKey: 'pay.card',     noteKey: 'pay.cardNote',     icon: 'bank' },
+  { id: 'applepay', labelKey: 'pay.applePay',  noteKey: 'pay.applePayNote',  icon: 'apple' },
+  { id: 'cashapp',  labelKey: 'pay.cashApp',   noteKey: 'pay.cashAppNote',   icon: 'bank' },
+  { id: 'chime',    labelKey: 'pay.chime',     noteKey: 'pay.chimeNote',     icon: 'bank' },
 ];
 
 /** Short names for the footer's "accepted payment methods" chips. */
-export const PAYMENT_CHIPS = ['SEPA', 'Crypto'];
+export const PAYMENT_CHIPS = ['Card', 'Apple Pay', 'Cash App', 'Chime'];
 
 /** Order value limits, in store currency. Checked on the checkout form. */
 export const PAYMENT_MIN = 5;

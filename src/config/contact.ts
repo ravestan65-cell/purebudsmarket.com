@@ -15,11 +15,11 @@
  * Change the number here and both forms have to move together.
  */
 
-/** Display form — used for anything a shopper reads. Dutch formatting. */
-export const SUPPORT_PHONE = '+31 20 894 3200';
+/** Display form — used for anything a shopper reads. */
+export const SUPPORT_PHONE = '+1 424 466 3652';
 
 /** E.164 form — used for `tel:` links and structured data only. */
-export const SUPPORT_PHONE_TEL = '+31208943200';
+export const SUPPORT_PHONE_TEL = '+14244663652';
 
 /** Support inbox, kept here for the same reason as the number. */
-export const SUPPORT_EMAIL = 'info@purebudsmarket.com';
+export const SUPPORT_EMAIL = 'purebudsmarket@gmail.com';

@@ -2,12 +2,12 @@
  * Pure Buds Market — market configuration.
  *
  * ┌─────────────────────────────────────────────────────────────────────────┐
- * │ THE STORE SELLS IN EUROPE ONLY. ENGLISH, PRICED IN US DOLLARS.          │
+ * │ THE STORE SELLS IN THE USA ONLY. ENGLISH, PRICED IN US DOLLARS.         │
  * └─────────────────────────────────────────────────────────────────────────┘
  *
- * `REGIONS` holds the one market — Europe — at the site root with no URL
+ * `REGIONS` holds the one market — USA — at the site root with no URL
  * prefix. There is no second market, no second language and no second
- * currency anywhere in the codebase: nothing ships outside Europe, nothing is
+ * currency anywhere in the codebase: nothing ships outside the USA, nothing is
  * quoted in a foreign currency, and no overseas storefront is generated.
  *
  * The region machinery below is kept because every route is written as
@@ -44,8 +44,7 @@ export interface Region {
   symbolPosition: 'before' | 'after';
   /**
    * Store currency multiplier applied to catalogue prices. Always 1: the
-   * catalogue is priced in US dollars and displayed in US dollars, so money is stored in
-   * the currency it is shown in.
+   * catalogue is priced in USD and displayed in USD.
    */
   rate: number;
   /** Emoji flag — retained as a text fallback only. */
@@ -68,16 +67,15 @@ export interface Region {
 
 export const REGIONS: Region[] = [
   /*
-   * The one market. Orders ship from our Dutch fulfilment centre to European
-   * addresses, priced in US dollars with VAT already included in every figure
-   * shown — hence `tax: 0`, which keeps checkout from adding it twice.
+   * The one market. Orders ship within the USA, priced in US dollars.
+   * `tax: 0` keeps checkout from adding tax on top of catalogue prices.
    */
   {
-    code: 'eu', prefix: '', label: 'Europe', country: 'Europe',
+    code: 'us', prefix: '', label: 'United States', country: 'United States',
     lang: 'en', locale: 'en-US', currency: 'USD', symbol: '$', symbolPosition: 'before',
-    rate: 1, flag: '🇪🇺', flagCode: 'eu', freeShipping: 75, shippingFee: 5.95, delivery: [2, 5],
+    rate: 1, flag: '🇺🇸', flagCode: 'us', freeShipping: 75, shippingFee: 5.95, delivery: [2, 5],
     tax: 0.0, minAge: 21,
-    legalNote: 'Ships to European addresses only, in countries where the listed products are lawful. You must be 21 or older. Compliance is verified on every order.',
+    legalNote: 'Ships to US addresses only, in states where the listed products are lawful. You must be 21 or older. Compliance is verified on every order.',
   },
 ];
 
@@ -92,7 +90,7 @@ export function getRegion(code?: string | undefined): Region {
 }
 
 /**
- * Path list for `getStaticPaths()`. One entry, un-prefixed: the European
+ * Path list for `getStaticPaths()`. One entry, un-prefixed: the US
  * storefront sits at the site root.
  */
 export function regionPaths() {
@@ -112,10 +110,7 @@ export function url(region: Region, path = ''): string {
 /**
  * hreflang alternates — always empty.
  *
- * There is one storefront in one language for one market. A lone
- * self-referential hreflang plus an x-default pointing at the same URL tells
- * search engines nothing, and Google treats a one-entry cluster as a mistake.
- * The canonical tag in Base.astro is doing the whole job on its own.
+ * There is one storefront in one language for one market.
  */
 export function alternates(_path = ''): { hreflang: string; href: string }[] {
   return [];

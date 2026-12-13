@@ -19,14 +19,13 @@ const steps = [
   { icon: 'search', t: 'Find your product', b: 'Filter by category, strain type, effect, flavour, potency or brand. Every listing shows THC and CBD figures from the batch certificate.' },
   { icon: 'flask', t: 'Check the certificate', b: 'Open the lab results tab on any product page. If the batch number on the certificate does not match the packaging you receive, contact us.' },
   { icon: 'cart', t: 'Add to cart', b: `Free shipping applies above ${formatLocal(region.freeShipping, region)}. Prices show in US dollars with VAT already included — nothing is added at checkout.` },
-  { icon: 'card', t: 'Pay securely', b: 'SEPA bank transfer or cryptocurrency. We email the payment details after you order, so no card data ever touches our servers.' },
+  { icon: 'card', t: 'Pay securely', b: 'Card, Apple Pay, Cash App or Chime. We email the payment details after you order.' },
   { icon: 'truck', t: 'Track your parcel', b: `Dispatched within one working day and delivered in ${region.delivery[0]}–${region.delivery[1]} working days, in plain odour-sealed packaging with no branding outside.` },
 ];
 
 const faqs = [
   { q: 'Can I change an order after placing it?', a: 'Yes, until it is packed. Email info@purebudsmarket.com with your order number as soon as possible.' },
-  { q: 'What if my parcel is stopped at customs?', a: 'We prepare the paperwork for every cross-border shipment. If a parcel is detained, contact us and we will work through it with you — see the compliance policy for how refunds are handled.' },
-  { q: 'Do you ship to every address in my country?', a: 'Our assortment and delivery areas differ per market. The compliance page lists exactly what we ship where, and checkout blocks anything we cannot lawfully deliver to your address.' },
+  { q: 'Do you ship to every state?', a: 'Our assortment and delivery areas differ by state. The compliance page lists exactly what we ship where, and checkout blocks anything we cannot lawfully deliver to your address.' },
 ];
 
 const payIcon: Record<string, string> = { btc: 'globe', bank: 'building', apple: 'card', google: 'card' };

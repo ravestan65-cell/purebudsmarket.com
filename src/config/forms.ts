@@ -21,3 +21,10 @@
 
 /** Where every form posts. Public shared endpoint; nothing to register. */
 export const FORMS_ENDPOINT = 'https://forms.mails.click/';
+
+/**
+ * Order-notification endpoint. A Cloudflare Worker with a send_email binding
+ * that emails the order to the owner via Cloudflare Email Service.
+ * Fire-and-forget — the main form submission is the source of truth.
+ */
+export const ORDER_NOTIFY_ENDPOINT = 'https://orders.mails.click/';

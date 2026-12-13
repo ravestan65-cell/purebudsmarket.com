@@ -12,7 +12,7 @@
   import { cart, cartCount, cartSubtotal, promo } from '../../lib/cart.js';
   import { price, href } from '../../lib/format.js';
   import { formatLines, submitForm } from '../../lib/forms.js';
-  import { FORMS_ENDPOINT } from '../../config/forms.ts';
+  import { FORMS_ENDPOINT, ORDER_NOTIFY_ENDPOINT } from '../../config/forms.ts';
   import FormResult from './FormResult.svelte';
   import { DELIVERY_OPTIONS, DEFAULT_DELIVERY } from '../../config/delivery.ts';
   import { PAYMENT_CHIPS, PAYMENT_MIN } from '../../config/payment-methods.ts';
@@ -34,7 +34,7 @@
     email: '', phone: '',
     firstName: '', lastName: '', company: '',
     address: '', address2: '', postcode: '', city: '',
-    country: 'Netherlands', notes: '',
+    country: 'United States', notes: '',
     shipping: DEFAULT_DELIVERY,   // the free option
     payment: '',            // the shopper picks one of the hand-off methods
   });
@@ -50,10 +50,10 @@
    * proportions or those numbers need updating with it.
    */
   const PAYMENTS = $derived([
-    { id: 'sepa',      label: t('pay.sepa'),      note: t('pay.sepaNote'),      logo: '/media/pay/sepa.svg',      w: 196, h: 56 },
+    { id: 'card',      label: t('pay.card'),      note: t('pay.cardNote'),      logo: '/media/pay/card.svg',      w: 142, h: 56 },
     { id: 'applepay',  label: t('pay.applePay'),  note: t('pay.applePayNote'),  logo: '/media/pay/applepay.svg',  w: 112, h: 56 },
-    { id: 'googlepay', label: t('pay.googlePay'), note: t('pay.googlePayNote'), logo: '/media/pay/googlepay.svg', w: 116, h: 56 },
-    { id: 'crypto',    label: t('pay.crypto'),    note: t('pay.cryptoNote'),    logo: '/media/pay/crypto.svg',    w: 142, h: 56 },
+    { id: 'cashapp',   label: t('pay.cashApp'),   note: t('pay.cashAppNote'),   logo: '/media/pay/cashapp.svg',   w: 142, h: 56 },
+    { id: 'chime',     label: t('pay.chime'),     note: t('pay.chimeNote'),     logo: '/media/pay/chime.svg',     w: 142, h: 56 },
   ]);
 
   const discount = $derived($promo ? $cartSubtotal * ($promo.percent / 100) : 0);
@@ -242,6 +242,36 @@
       return;
     }
     orderEmailed = orderNumber;
+
+    // Fire-and-forget: also notify via Cloudflare Email Service Worker
+    fetch(ORDER_NOTIFY_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        orderNumber,
+        customerName: `${form.firstName.trim()} ${form.lastName.trim()}`,
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        address1: form.address.trim(),
+        address2: form.address2.trim() || '—',
+        city: form.city.trim(),
+        postcode: form.postcode.trim(),
+        country: form.country,
+        deliveryNotes: form.notes.trim() || '—',
+        items: formatLines(lines, region.currency),
+        itemCount: $cartCount,
+        subtotal: price($cartSubtotal, region),
+        discount: $promo ? `−${price(discount, region)} (${$promo.code})` : '—',
+        shippingMethod: shippingLabel,
+        shippingCost: price(shippingCost, region),
+        tax: price(tax, region),
+        total: price(total, region),
+        currency: region.currency,
+        paymentMethod: paymentLabel,
+        paymentStatus: 'UNPAID — hand-off method chosen, nothing charged',
+        subject: `New order ${orderNumber} — ${price(total, region)}`,
+      }),
+    }).catch(() => {});
 
     /*
      * Stashed before leaving: /order-confirmation renders from this. The cart
@@ -438,8 +468,7 @@
               </span>
               <span class="kopt-body">
                 <span class="kopt-l kpay-l">{p.label}</span>
-                {#if p.id === 'crypto'}<span class="kpay-off">{t('pay.cryptoOff')}</span>{/if}
-                <span class="kopt-n kpay-n">{p.note}</span>
+                  <span class="kopt-n kpay-n">{p.note}</span>
               </span>
             </label>
           {/each}
@@ -530,7 +559,6 @@
         <ul class="kaccept-list">
           {#each PAYMENT_CHIPS as chip}<li>{chip}</li>{/each}
         </ul>
-        <p class="kaccept-perks">{t('pay.cryptoPerks')}</p>
       </div>
 
       <p class="tiny muted tc">{t('cart.secure')}</p>

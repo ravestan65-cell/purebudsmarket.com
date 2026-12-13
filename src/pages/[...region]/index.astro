@@ -129,10 +129,7 @@ const HERO_KICKERS: Record<string, string> = {
 };
 const heroCards = cannabisCats.map((c) => ({ ...c, kicker: HERO_KICKERS[c.id] ?? t('common.new') }));
 
-/* Trust stats. Orders delivered and rating are placeholders — see README. */
 const stats = [
-  { to: 184000, decimals: 0, suffix: '+', label: t('home.stat1') },
-  { to: 4.8, decimals: 1, suffix: ' / 5', label: t('home.stat2') },
   { to: brands.length, decimals: 0, suffix: '+', label: t('home.stat3') },
   { to: PRODUCTS.length, decimals: 0, suffix: '+', label: t('home.stat4') },
 ].map((s) => ({

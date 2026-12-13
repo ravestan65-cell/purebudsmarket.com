@@ -20,11 +20,11 @@
     try {
       const res = await fetch(`${region.prefix}/catalogue.json`);
       const data = await res.json();
-      rows = data.map((r, i) => ({
+      rows = data.map((r) => ({
         ...r,
-        batch: `B${1000 + Math.floor(r.w * 9000)}-${String(i).padStart(3, '0')}`,
-        tested: new Date(2026, 2 + (i % 5), 1 + (i % 27)).toISOString().slice(0, 10),
-        lab: ['Eurofins', 'SGS', 'Bureau Veritas', 'Fundación Canna'][i % 4],
+        batch: r.batch ?? '—',
+        tested: '',
+        lab: '',
       }));
     } catch {
       rows = [];

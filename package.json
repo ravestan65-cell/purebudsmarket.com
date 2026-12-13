@@ -3,7 +3,7 @@
   "type": "module",
   "version": "1.0.0",
   "private": true,
-  "description": "Pure Buds Market — European cannabis dispensary storefront (Astro + Svelte)",
+  "description": "Pure Buds Market — USA cannabis dispensary storefront (Astro + Svelte)",
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
