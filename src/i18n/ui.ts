@@ -530,7 +530,7 @@ export const en = {
   'region.shipTo': 'Ship to',
   'region.language': 'Language',
   'region.currency': 'Currency',
-  'region.note': 'All prices are in euros, VAT included, and every order ships from inside the EU.',
+  'region.note': 'All prices are in US dollars, VAT included, and every order ships from inside the EU.',
 
   /* --------------------------------------------------------------- footer */
   'footer.shop': 'Shop',

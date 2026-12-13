@@ -15,11 +15,11 @@
  * this one is our own commercial floor and applies to every payment route.
  *
  * The value is in catalogue base units. The live region's rate is 1, so
- * MIN_ORDER = 100 is exactly €100; other regions see it converted at their
+ * MIN_ORDER = 100 is exactly $100; other regions see it converted at their
  * own rate by `price()`, the same way every product price is converted.
  */
 
-/** Minimum order value, in catalogue base units (= EUR). */
+/** Minimum order value, in catalogue base units (= USD). */
 export const MIN_ORDER = 100;
 
 /**

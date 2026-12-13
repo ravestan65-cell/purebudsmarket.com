@@ -2,7 +2,7 @@
  * Pure Buds Market — market configuration.
  *
  * ┌─────────────────────────────────────────────────────────────────────────┐
- * │ THE STORE SELLS IN EUROPE ONLY. ENGLISH, PRICED IN EUROS.               │
+ * │ THE STORE SELLS IN EUROPE ONLY. ENGLISH, PRICED IN US DOLLARS.          │
  * └─────────────────────────────────────────────────────────────────────────┘
  *
  * `REGIONS` holds the one market — Europe — at the site root with no URL
@@ -17,7 +17,7 @@
  * switcher, no "choose your region" page and no hreflang alternate anywhere in
  * the build.
  *
- * Prices are stored and displayed in euros, so `rate` is 1 and every total is
+ * Prices are stored and displayed in US dollars, so `rate` is 1 and every total is
  * exact integer arithmetic. Nothing else in the codebase hard-codes a
  * currency.
  */
@@ -44,7 +44,7 @@ export interface Region {
   symbolPosition: 'before' | 'after';
   /**
    * Store currency multiplier applied to catalogue prices. Always 1: the
-   * catalogue is priced in euros and displayed in euros, so money is stored in
+   * catalogue is priced in US dollars and displayed in US dollars, so money is stored in
    * the currency it is shown in.
    */
   rate: number;
@@ -52,9 +52,9 @@ export interface Region {
   flag: string;
   /** ISO 3166-1 alpha-2 code for the SVG flag in /images/flags/. */
   flagCode: string;
-  /** Free-shipping threshold, EUR. */
+  /** Free-shipping threshold, USD. */
   freeShipping: number;
-  /** Flat shipping fee below the threshold, EUR. */
+  /** Flat shipping fee below the threshold, USD. */
   shippingFee: number;
   /** Typical delivery window, working days. */
   delivery: [number, number];
@@ -75,12 +75,12 @@ export interface Region {
 export const REGIONS: Region[] = [
   /*
    * The one market. Orders ship from our Dutch fulfilment centre to European
-   * addresses, priced in euros with VAT already included in every figure
+   * addresses, priced in US dollars with VAT already included in every figure
    * shown — hence `tax: 0`, which keeps checkout from adding it twice.
    */
   {
     code: 'eu', prefix: '', label: 'Europe', country: 'Europe',
-    lang: 'en', locale: 'en-IE', currency: 'EUR', symbol: '€', symbolPosition: 'before',
+    lang: 'en', locale: 'en-US', currency: 'USD', symbol: '$', symbolPosition: 'before',
     rate: 1, flag: '🇪🇺', flagCode: 'eu', freeShipping: 75, shippingFee: 5.95, delivery: [2, 5],
     tax: 0.0, minAge: 21,
     legalNote: 'Ships to European addresses only, in countries where the listed products are lawful. You must be 21 or older. Compliance is verified on every order.',

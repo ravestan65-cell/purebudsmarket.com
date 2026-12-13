@@ -5,7 +5,7 @@
  * `<AddToCart/>` and the header badge all read the same instance even though
  * Astro hydrates them independently.
  *
- * Prices are stored in catalogue base units and displayed 1:1 as EUR, so a
+ * Prices are stored in catalogue base units and displayed 1:1 as USD, so a
  * cart survives a region switch without silently changing value.
  */
 

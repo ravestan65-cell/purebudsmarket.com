@@ -26,15 +26,15 @@ function decimalsFor(currency: string): number {
 }
 
 /** Catalogue price -> localised string. */
-export function price(baseEur: number, r: RegionInfo): string {
-  return local(baseEur * r.rate, r);
+export function price(base: number, r: RegionInfo): string {
+  return local(base * r.rate, r);
 }
 
 /**
  * Already-local amount -> localised string.
  *
  * Rounded to whole units to match the server formatter: catalogue prices are
- * stored as whole euros, so anything derived from them (line totals, cart
+ * stored as whole dollars, so anything derived from them (line totals, cart
  * subtotals, shipping) prints `.00` instead of a stray cent.
  */
 export function local(input: number, r: RegionInfo): string {

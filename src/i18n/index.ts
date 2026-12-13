@@ -79,19 +79,19 @@ export const DICT_KEYS = {
 
 /* -------------------------------------------------------------- formatting */
 
-/** Catalogue price -> euro string. */
-export function formatPrice(baseEur: number, region: Region): string {
-  return formatLocal(baseEur * region.rate, region);
+/** Catalogue price -> dollar string. */
+export function formatPrice(base: number, region: Region): string {
+  return formatLocal(base * region.rate, region);
 }
 
 /** Already-local amount (e.g. a shipping threshold) -> currency string. */
 export function formatLocal(input: number, region: Region): string {
-  // Every price on this storefront is a whole euro — see the pricing block in
+  // Every price on this storefront is a whole dollar — see the pricing block in
   // src/data/products.ts. Rounding here as well means any figure derived from
   // one (a discounted subtotal, a tax line) also lands on `.00` rather than
   // exposing a stray cent.
   const value = Math.round(input);
-  // Euros: always two decimals, symbol tight against the number.
+  // US dollars: always two decimals, symbol tight against the number.
   const amount = value.toLocaleString(region.locale, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,

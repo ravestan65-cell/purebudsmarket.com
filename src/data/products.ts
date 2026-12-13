@@ -18,7 +18,7 @@ import {
 export interface Variant {
   id: string;
   label: string;
-  /** Base price, catalogue units (shown 1:1 as EUR). */
+  /** Base price, catalogue units (shown 1:1 as USD). */
   price: number;
 }
 
@@ -75,7 +75,7 @@ export interface Product {
    PRICING
    ==========================================================================
    `catalogue.json` holds the supplier figures, VAT included, exactly as listed
-   on zamnesia.com, and the one live market displays them 1:1 as EUR (region
+   on zamnesia.com, and the one live market displays them 1:1 as USD (region
    `rate` is 1), so no conversion happens. A product's own reduction
    (Zamnesia's struck-through price) is carried through as `compareAt`, which
    drives the sale badge, the deals collection and `discountPct()`.

@@ -24,7 +24,7 @@ export interface Row {
   ty: string;  // localised type line
   e: string[]; // effect ids
   f: string[]; // flavour ids
-  p: number;   // price (EUR, 1:1)
+  p: number;   // price (USD, 1:1)
   cp: number | null; // compare-at
   t: number | null;  // THC %
   cb: number | null; // CBD %

@@ -6,7 +6,7 @@
  * fast we deliver. Everything that mentions delivery now reads from here, so a
  * price or a promise can only be changed in one place.
  *
- * Costs are whole euros because the store stores money in whole euros — see
+ * Costs are whole dollars because the store stores money in whole dollars — see
  * the pricing block in src/data/products.ts.
  *
  * Labels live in the i18n catalogue rather than here so they stay translatable;
@@ -17,7 +17,7 @@ import type { UIKey } from '../i18n/ui';
 
 export interface DeliveryOption {
   id: string;
-  /** Whole euros. `0` is free. */
+  /** Whole dollars. `0` is free. */
   cost: number;
   /**
    * i18n key for the option name.
