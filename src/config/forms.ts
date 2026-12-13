@@ -4,8 +4,8 @@
  * Every form on the storefront that a human fills in — contact, wholesale
  * enquiry, newsletter signup, and the checkout order itself — is POSTed to our
  * own shared forms endpoint (the Web One worker at forms.mails.click), which
- * emails it to the site owner. The recipient is derived from the domain the
- * form was submitted from — info@purebudsmarket.com — on the worker side;
+ * emails it to the site owner. The recipient is set via OVERRIDES in the
+ * forms worker — purebudsmarket@gmail.com — on the worker side;
  * no key, no form ID, and no email address ever appears in this codebase.
  *
  * TO CHANGE WHERE FORMS GO: the recipient override lives in the forms worker
