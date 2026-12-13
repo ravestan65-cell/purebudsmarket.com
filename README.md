@@ -227,30 +227,6 @@ it — Astro scopes component styles, which would break the client-rendered twin
 
 ---
 
-## Recent-order notifications
-
-A bottom-left social-proof toast (`RecentPurchases.svelte`), mounted once in
-`Base.astro`. It cycles a sample of the live catalogue: real product name, image,
-localised price, and a link to the real product page.
-
-- **Suppressed on `noindex` routes** — cart, checkout, account, order
-  confirmation. Social proof belongs on the way *into* a basket; once someone is
-  entering an address it is a distraction that costs conversions.
-- **Bottom-left on purpose** — live chat owns bottom-right. `z-index: 70` keeps
-  it under the header (80) and every drawer (90+), so it can never cover
-  navigation or a cart.
-- **Paused** while the tab is hidden and while the age gate holds the page, so a
-  returning visitor is not hit by a burst of queued toasts.
-- **Dismissable**, remembered for the session.
-- Cities come from `Region.cities`, so a Swedish shopper sees Swedish cities.
-- Cadence is props on the component (`firstDelay`, `showFor`, `gap`) — currently
-  first toast at 4s, then one roughly every 12s.
-
-Read the header comment in the component before shipping it; see the demo-only
-table below.
-
----
-
 ## Single market, single currency
 
 The storefront is configured for **one market: United States, English, USD**,
@@ -421,7 +397,6 @@ front-end only and need wiring:
 | Promo codes | `src/lib/cart.ts` | `PROMOS` is a hard-coded demo table (`WELCOME10`, `VLR15`, `HARVEST20`) |
 | Stock levels | `catalogue.json` | Live inventory |
 | Homepage stats | `index.astro` | "184,000+ orders delivered" and "4.8 / 5 average rating" are invented. The other two counters (brands stocked, batches lab tested) are real, derived from the catalogue. Replace the two placeholders with real figures before launch — an animated counter draws the eye to them. |
-| Recent-order toasts | `RecentPurchases.svelte` + `recentOrderSample()` | **Real fulfilled orders.** The products shown are genuine catalogue items, but the city and the "x min ago" are invented. Inventing consumer activity is a deceptive practice under the FTC Act and the FTC's Endorsement Guides — wire this to an order feed or remove it from `Base.astro` before taking money. |
 
 ---
 

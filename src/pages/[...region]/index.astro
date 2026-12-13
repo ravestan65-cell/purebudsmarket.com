@@ -17,7 +17,6 @@
  *   why         — four numbered reasons + the numbers
  *   ribbon      — two endless rows of products sliding opposite ways
  *   new in      — snap rail
- *   reviews     — three verified quotes
  *   journal     — one lead story + two
  *   compliance  — the legal footing, last
  */
@@ -32,7 +31,6 @@ import Base from '../../layouts/Base.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import SectionHead from '../../components/SectionHead.astro';
 import Icon from '../../components/Icon.astro';
-import Stars from '../../components/Stars.astro';
 
 export function getStaticPaths() {
   return regionPaths();
@@ -150,21 +148,6 @@ const why = [
   { icon: 'package', title: t('home.why2'), body: t('home.why2Body') },
   { icon: 'shield', title: t('home.why3'), body: t('home.why3Body') },
   { icon: 'chat', title: t('home.why4'), body: t('home.why4Body') },
-];
-
-const reviews = [
-  {
-    name: 'Marcus D.', place: 'Berlin, DE', rating: 5,
-    text: 'Third order in. Packaging is genuinely discreet, the seeds arrived in the original breeder packs, and every one I have popped so far has germinated.',
-  },
-  {
-    name: 'Alicia R.', place: 'Lisbon, PT', rating: 5,
-    text: 'The filters actually work — I found an autoflower for my balcony in two clicks. Support got back to me in under two hours.',
-  },
-  {
-    name: 'Trevor P.', place: 'Dublin, IE', rating: 4,
-    text: 'Arrived in four days, exactly as promised. Plain box, nothing on the outside, and the tracking updated the whole way.',
-  },
 ];
 
 const productCount = PRODUCTS.length;
@@ -559,27 +542,6 @@ const productCount = PRODUCTS.length;
         <button class="iconbtn" data-rail-prev aria-label="Previous"><Icon name="arrowLeft" size={16} /></button>
         <button class="iconbtn" data-rail-next aria-label="Next"><Icon name="arrowRight" size={16} /></button>
       </div>
-    </div>
-  </section>
-
-  <!-- ════════════════════════════════════════════════════════════ reviews -->
-  <section class="wrap section-tight">
-    <SectionHead title={t('home.reviewsTitle')} sub={t('home.reviewsSub')} count={`★ ${stats[1].display}`} />
-    <div class="revs">
-      {reviews.map((r) => (
-        <figure class="rev">
-          <Stars value={r.rating} size={14} />
-          <blockquote class="rev-text">“{r.text}”</blockquote>
-          <figcaption class="rev-foot">
-            <span class="rev-av" aria-hidden="true">{r.name.charAt(0)}</span>
-            <span>
-              <span class="rev-name">{r.name}</span>
-              <span class="rev-place">{r.place}</span>
-            </span>
-            <span class="rev-ok"><Icon name="check" size={12} stroke={2.4} /> {t('product.verified')}</span>
-          </figcaption>
-        </figure>
-      ))}
     </div>
   </section>
 
@@ -1049,17 +1011,6 @@ const productCount = PRODUCTS.length;
   .ptile-name { font-size: var(--t-sm); font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ptile-price { font-family: var(--font-display); font-size: var(--t-md); font-weight: 700; }
   @media (max-width: 600px) { .ptile { width: 250px; } .ptile-img { width: 64px; height: 64px; } }
-
-  /* ═══════════════════════════════════════════════════════════════ reviews */
-  .revs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-  .rev { display: flex; flex-direction: column; gap: 1.25rem; margin: 0; padding: 1.75rem; border-radius: var(--r-xl); background: var(--paper); }
-  .rev-text { margin: 0; font-size: var(--t-md); line-height: 1.6; color: var(--ink); font-weight: 500; }
-  .rev-foot { display: flex; align-items: center; gap: .75rem; margin-top: auto; padding-top: 1.25rem; border-top: 1px solid var(--line-2); }
-  .rev-av { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--ember-100); color: var(--ember-800); font-weight: 800; }
-  .rev-name { display: block; font-size: var(--t-sm); font-weight: 700; line-height: 1.2; }
-  .rev-place { display: block; font-size: var(--t-2xs); color: var(--ink-3); margin-top: .125rem; }
-  .rev-ok { display: inline-flex; align-items: center; gap: .3125rem; margin-left: auto; padding: .25rem .625rem; border-radius: var(--r-full); background: var(--ember-50); font-size: var(--t-3xs); font-weight: 700; color: var(--ember-700); white-space: nowrap; }
-  @media (max-width: 900px) { .revs { grid-template-columns: 1fr; } }
 
   /* ═══════════════════════════════════════════════════════════════ journal */
   .posts { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-rows: auto auto; gap: 1rem; }

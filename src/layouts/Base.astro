@@ -3,10 +3,8 @@ import type { Region } from '../config/regions';
 import { alternates } from '../config/regions';
 import { DICT_KEYS, dictSubset } from '../i18n';
 import { SUPPORT_EMAIL, SUPPORT_PHONE_TEL } from '../config/contact';
-import { recentOrderSample } from '../data/products';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import RecentPurchases from '../components/svelte/RecentPurchases.svelte';
 import '../styles/global.css';
 
 interface Props {
@@ -29,7 +27,6 @@ const {
   region, title, description, path = '', image, noindex = false, schema = [], bare = false,
 } = Astro.props;
 
-const dSocial = dictSubset(region.lang, [...DICT_KEYS.social]);
 const site = Astro.site?.origin ?? 'https://purebudsmarket.com';
 const canonical = new URL(Astro.url.pathname, site).href;
 const alts = alternates(path);
@@ -52,27 +49,6 @@ const ogAlt = ogIsCard
   ? 'Pure Buds Market — cannabis seeds, smartshop, headshop and vaporizers, shipped discreetly'
   : title;
 const fullTitle = title.includes('Pure Buds Market') ? title : `${title} · Pure Buds Market`;
-
-/**
- * Sample feeding the bottom-left recent-order notifications.
- *
- * Suppressed on `noindex` routes — cart, checkout, account, order confirmation.
- * Social proof belongs on the way *into* a basket; once someone is filling in
- * an address, a toast about a different product is a distraction that costs
- * conversions rather than winning them.
- *
- * Seeded on the path so each page gets a different, stable set of products, and
- * the island reshuffles what it is given on every load.
- */
-const socialFeed = noindex ? [] : recentOrderSample(region, path, 10);
-
-const regionInfo = {
-  code: region.code, prefix: region.prefix, locale: region.locale, currency: region.currency, symbol: region.symbol,
-  symbolPosition: region.symbolPosition, rate: region.rate,
-  freeShipping: region.freeShipping, shippingFee: region.shippingFee,
-  tax: region.tax, minAge: region.minAge,
-  deliveryMin: region.delivery[0], deliveryMax: region.delivery[1],
-};
 
 const baseSchema = [
   {
@@ -202,9 +178,6 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [...baseSchema, ...
 
     <Footer region={region} path={path} />
 
-    {socialFeed.length > 0 && (
-      <RecentPurchases client:idle region={regionInfo} dict={dSocial} items={socialFeed} />
-    )}
   </body>
 </html>
 

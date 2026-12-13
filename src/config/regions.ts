@@ -64,12 +64,6 @@ export interface Region {
   minAge: number;
   /** Shown in the compliance banner + on the compliance page. */
   legalNote: string;
-  /**
-   * Cities used by the recent-order notifications. European cities only — the
-   * store ships within Europe, so these are the only places an order can come
-   * from.
-   */
-  cities: string[];
 }
 
 export const REGIONS: Region[] = [
@@ -84,10 +78,6 @@ export const REGIONS: Region[] = [
     rate: 1, flag: '🇪🇺', flagCode: 'eu', freeShipping: 75, shippingFee: 5.95, delivery: [2, 5],
     tax: 0.0, minAge: 21,
     legalNote: 'Ships to European addresses only, in countries where the listed products are lawful. You must be 21 or older. Compliance is verified on every order.',
-    cities: [
-      'Amsterdam', 'Berlin', 'Paris', 'Madrid', 'Milan',
-      'Vienna', 'Lisbon', 'Copenhagen', 'Dublin', 'Prague',
-    ],
   },
 ];
 

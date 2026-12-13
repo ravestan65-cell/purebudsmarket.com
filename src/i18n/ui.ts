@@ -185,8 +185,6 @@ export const en = {
   'home.why4Body': 'A trained European team on the phone and on email, usually answering within a few hours on working days. Real reviews from verified buyers on every product.',
   'home.journal': 'From the journal',
   'home.journalSub': 'Grow guides, strain stories and smartshop know-how.',
-  'home.reviewsTitle': 'What customers say',
-  'home.reviewsSub': 'Verified purchases from across Europe.',
   'home.newsletter': 'Get 10% off your first order',
   'home.newsletterSub': 'Harvest drops, restock alerts and member-only pricing. No spam — unsubscribe in one click.',
   'home.newsletterCta': 'Subscribe',
@@ -232,14 +230,6 @@ export const en = {
   'shop.allIn': 'All in {name}',
 
   /* --------------------------------------------------------------- product */
-  /* --------------------------------------------- recent-order notifications */
-  'social.justBought': 'Just ordered in {city}',
-  'social.minsAgo': '{n} min ago',
-  'social.hoursAgo': '{n} h ago',
-  'social.verified': 'Verified order',
-  'social.dismiss': 'Hide order notifications',
-  'social.viewProduct': 'View this product',
-
   'product.overview': 'Overview',
   'product.atAGlance': 'At a glance',
   'product.howItFeels': 'How it feels',

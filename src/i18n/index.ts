@@ -65,7 +65,6 @@ export const DICT_KEYS = {
   cart: ['cart.', 'common.subtotal', 'common.checkout', 'common.remove', 'common.close',
     'common.quantity', 'nav.cart', 'common.continueShopping'],
   region: ['region.', 'common.close'],
-  social: ['social.'],
   mobileNav: ['nav.', 'region.', 'common.close'],
   newsletter: ['home.newsletter', 'home.newsletterSub', 'home.newsletterCta', 'home.newsletterOk',
     'home.newsletterConsent', 'common.email', 'common.sending'],
