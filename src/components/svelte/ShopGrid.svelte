@@ -33,7 +33,8 @@
   ];
 
   const list = $derived($results ?? []);
-  const shown = $derived(list.slice(0, $page * perPage));
+  const totalPages = $derived(Math.max(1, Math.ceil(list.length / perPage)));
+  const shown = $derived(list.slice(($page - 1) * perPage, $page * perPage));
   const takeover = $derived($engaged && $results !== null);
 
   // hand the grid over from the server-rendered markup to this island
@@ -53,6 +54,26 @@
     const table = labels[kind] ?? {};
     return table[id] ?? id;
   }
+
+  function goPage(n) {
+    page.set(n);
+    const grid = document.querySelector('.acol-main');
+    if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  const pageNums = $derived.by(() => {
+    const p = $page;
+    const last = totalPages;
+    if (last <= 7) return Array.from({ length: last }, (_, i) => i + 1);
+    const nums = new Set([1, 2, p - 1, p, p + 1, last - 1, last]);
+    const sorted = [...nums].filter(n => n >= 1 && n <= last).sort((a, b) => a - b);
+    const out = [];
+    for (let i = 0; i < sorted.length; i++) {
+      if (i > 0 && sorted[i] - sorted[i - 1] > 1) out.push(null);
+      out.push(sorted[i]);
+    }
+    return out;
+  });
 
   const chips = $derived.by(() => {
     const out = [];
@@ -148,15 +169,33 @@
       {/each}
     </div>
 
-    {#if shown.length < list.length}
-      <div class="smore">
-        <p class="tiny muted">
-          {t('common.showing')} {shown.length} {t('common.of')} {list.length}
+    {#if totalPages > 1}
+      <nav class="spag" aria-label="Pagination">
+        <p class="spag-info tiny muted">
+          {($page - 1) * perPage + 1}–{Math.min($page * perPage, list.length)} {t('common.of')} {list.length}
         </p>
-        <button class="btn btn-ghost" onclick={() => page.update((p) => p + 1)}>
-          {t('common.loadMore')}
-        </button>
-      </div>
+        <div class="spag-row">
+          <button class="spag-btn spag-arr" disabled={$page <= 1}
+                  onclick={() => goPage($page - 1)} aria-label={t('common.previous')}>
+            ‹
+          </button>
+          {#each pageNums as n}
+            {#if n === null}
+              <span class="spag-dots">…</span>
+            {:else}
+              <button class="spag-btn" class:spag-cur={n === $page}
+                      onclick={() => goPage(n)} aria-label="{t('common.page')} {n}"
+                      aria-current={n === $page ? 'page' : undefined}>
+                {n}
+              </button>
+            {/if}
+          {/each}
+          <button class="spag-btn spag-arr" disabled={$page >= totalPages}
+                  onclick={() => goPage($page + 1)} aria-label={t('common.next')}>
+            ›
+          </button>
+        </div>
+      </nav>
     {/if}
   {/if}
 {/if}
@@ -285,11 +324,45 @@
     justify-items: center;
   }
 
-  .smore {
+  .spag {
     display: grid;
     justify-items: center;
-    gap: .75rem;
+    gap: .625rem;
     padding-top: 2rem;
   }
-  .smore .tiny { font-weight: 600; }
+  .spag-info { font-weight: 600; }
+  .spag-row {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .spag-btn {
+    min-width: 40px;
+    height: 40px;
+    display: inline-grid;
+    place-items: center;
+    border-radius: var(--r-btn);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    color: var(--ink-2);
+    transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
+  }
+  .spag-btn:hover:not(:disabled) { background: var(--paper-2); color: var(--ink); }
+  .spag-btn:disabled { opacity: .3; cursor: default; }
+  .spag-cur {
+    background: var(--ember-900);
+    color: #fff;
+    pointer-events: none;
+  }
+  .spag-cur:hover { background: var(--ember-900); color: #fff; }
+  .spag-arr { font-size: var(--t-lg); }
+  .spag-dots {
+    min-width: 28px;
+    text-align: center;
+    color: var(--ink-3);
+    font-size: var(--t-sm);
+    user-select: none;
+  }
 </style>
