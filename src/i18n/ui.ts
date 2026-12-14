@@ -385,6 +385,8 @@ export const en = {
   // The green reassurance strip under the method cards.
   'pay.securedNote': 'Nothing is charged on this site. After you place your order we send you the payment details for the method you chose, and delivery is dispatched once payment is confirmed.',
   'pay.emailDetailsNote': 'Check your email for payment details.',
+  'pay.crypto': 'Crypto',
+  'pay.cryptoNote': 'Bitcoin, USDT & more',
   'pay.cryptoOff': '',
   'pay.cryptoPerks': '',
   'checkout.orderSent': 'Order sent',

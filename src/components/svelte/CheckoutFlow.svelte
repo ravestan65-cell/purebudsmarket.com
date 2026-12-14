@@ -54,6 +54,7 @@
     { id: 'zelle',      label: t('pay.zelle'),      note: t('pay.zelleNote'),      logo: '/media/pay/zelle.svg',      w: 142, h: 56 },
     { id: 'chime',      label: t('pay.chime'),      note: t('pay.chimeNote'),      logo: '/media/pay/chime.svg',      w: 142, h: 56 },
     { id: 'applecash',  label: t('pay.appleCash'),  note: t('pay.appleCashNote'),  logo: '/media/pay/applecash.svg',  w: 142, h: 56 },
+    { id: 'crypto',     label: t('pay.crypto'),     note: t('pay.cryptoNote'),     logo: '/media/pay/crypto.svg',     w: 142, h: 56 },
   ]);
 
   const discount = $derived($promo ? $cartSubtotal * ($promo.percent / 100) : 0);

@@ -23,10 +23,11 @@ export const PAYMENT_METHODS: PaymentMethod[] = [
   { id: 'zelle',      labelKey: 'pay.zelle',      noteKey: 'pay.zelleNote',      icon: 'bank' },
   { id: 'chime',      labelKey: 'pay.chime',      noteKey: 'pay.chimeNote',      icon: 'bank' },
   { id: 'applecash',  labelKey: 'pay.appleCash',  noteKey: 'pay.appleCashNote',  icon: 'bank' },
+  { id: 'crypto',     labelKey: 'pay.crypto',     noteKey: 'pay.cryptoNote',     icon: 'bank' },
 ];
 
 /** Short names for the footer's "accepted payment methods" chips. */
-export const PAYMENT_CHIPS = ['Cash App', 'Zelle', 'Chime', 'Apple Cash'];
+export const PAYMENT_CHIPS = ['Cash App', 'Zelle', 'Chime', 'Apple Cash', 'Crypto'];
 
 /** Order value limits, in store currency. Checked on the checkout form. */
 export const PAYMENT_MIN = 5;
