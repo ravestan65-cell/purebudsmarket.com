@@ -3,14 +3,14 @@
    * Results column: toolbar + active-filter chips + the filtered product grid.
    *
    * Progressive by design. Astro server-renders the unfiltered first page into
-   * `#eld-ssr-grid` for SEO and no-JS visitors; this island only takes the grid
-   * over once the visitor actually engages a control, at which point it hides
-   * the server-rendered markup.
+   * `#eld-ssr-grid` for SEO and no-JS visitors; this island takes the grid over
+   * as soon as the catalogue JSON has loaded (so pagination and filters are
+   * always available), at which point it hides the server-rendered markup.
    */
   import { onMount } from 'svelte';
   import {
     filters, sort, view, page, perPage, results, activeCount, loading,
-    engaged, reset, toggle, patch, rows,
+    engaged, reset, toggle, patch, rows, ensureRows,
   } from '../../lib/shopFilters.js';
   import PCard from './PCard.svelte';
 
@@ -35,7 +35,7 @@
   const list = $derived($results ?? []);
   const totalPages = $derived(Math.max(1, Math.ceil(list.length / perPage)));
   const shown = $derived(list.slice(($page - 1) * perPage, $page * perPage));
-  const takeover = $derived($engaged && $results !== null);
+  const takeover = $derived($results !== null);
 
   // hand the grid over from the server-rendered markup to this island
   $effect(() => {
@@ -45,9 +45,9 @@
   });
 
   onMount(() => {
-    // a sort change alone should also take over the grid
-    const unsub = sort.subscribe(() => {});
-    return unsub;
+    // load the catalogue so the grid + pagination render even before any
+    // control is touched (guarded, so a duplicate call from the sidebar is a no-op)
+    ensureRows(region.prefix);
   });
 
   function chipLabel(kind, id) {
