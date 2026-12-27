@@ -272,7 +272,7 @@ const bars = [5, 4, 3, 2, 1].map((star) => {
         </a>
         )}
 
-        {headline.length > 0 ? (
+        {headline.length > 0 && (
           <ul class="buy-stats">
             {headline.map((s) => (
               <li class="stat-tile">
@@ -281,8 +281,6 @@ const bars = [5, 4, 3, 2, 1].map((star) => {
               </li>
             ))}
           </ul>
-        ) : (
-          <p class="notice buy-nospec">{t('spec.none')}</p>
         )}
 
         {!available && (
@@ -361,17 +359,13 @@ const bars = [5, 4, 3, 2, 1].map((star) => {
           </ul>
         )}
 
-        {rest.length > 0 ? (
-          <dl class="kv tech-grid">
-            {rest.map((s) => (
-              <div><dt>{s.label}</dt><dd>{s.value}</dd></div>
-            ))}
-            {strain && <div><dt>{t('product.strain')}</dt><dd>{l.strainName}</dd></div>}
-            <div><dt>{t('product.sku')}</dt><dd>{product.sku}</dd></div>
-          </dl>
-        ) : (
-          <p class="notice tech-none">{t('spec.none')}</p>
-        )}
+        <dl class="kv tech-grid">
+          {rest.map((s) => (
+            <div><dt>{s.label}</dt><dd>{s.value}</dd></div>
+          ))}
+          {strain && <div><dt>{t('product.strain')}</dt><dd>{l.strainName}</dd></div>}
+          <div><dt>{t('product.sku')}</dt><dd>{product.sku}</dd></div>
+        </dl>
 
         <p class="tech-note tiny muted">{t('spec.sub')}</p>
       </article>
@@ -709,6 +703,7 @@ const bars = [5, 4, 3, 2, 1].map((star) => {
   .buy-rating strong { font-weight: 700; }
   .buy-rating:hover { color: var(--ember-700); }
 
+  .buy-stats > :only-child { grid-column: 1 / -1; }
   .buy-stats {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -717,7 +712,6 @@ const bars = [5, 4, 3, 2, 1].map((star) => {
   }
   /* long values ("8–9 weeks from seed to harvest") read as text, not figures */
   .buy-stats .stat-tile-v { font-size: var(--t-md); line-height: 1.3; hyphens: none; overflow-wrap: normal; }
-  .buy-nospec { margin-top: 1.25rem; }
   .buy-unavailable { margin-top: 1.25rem; }
   .pdp-buy :global(.buy) { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line-2); }
 
@@ -804,7 +798,6 @@ const bars = [5, 4, 3, 2, 1].map((star) => {
     font-weight: 600;
     color: var(--ember-600);
   }
-  .tech-none { margin-bottom: 1rem; }
   .tech-grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); column-gap: clamp(1rem, 3vw, 2.5rem); }
   .tech-note { margin-top: 1rem; }
 

@@ -317,7 +317,6 @@ export const en = {
   'spec.terpeneContent': 'Terpene content',
   'spec.hemp': 'Compliance',
   'spec.stated': 'As stated on the label',
-  'spec.none': 'No potency figure is stated for this item. We do not publish one we cannot source.',
 
   /* ------------------------------------------------------------------ cart */
   'cart.title': 'Your cart',

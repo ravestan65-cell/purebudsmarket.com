@@ -102,8 +102,12 @@ const viaCdn = (src: string) =>
     ? `https://i0.wp.com/${src.slice('https://'.length)}?w=800&ssl=1`
     : src;
 
+/** Data-sheet rows that are never shown to shoppers: the supplying store's location. */
+const HIDDEN_SPECS = ['Stocked at'];
+
 function applyPricing(p: Product): Product {
-  p = { ...p, image: viaCdn(p.image), images: p.images.map(viaCdn) };
+  const specs = Object.fromEntries(Object.entries(p.specs ?? {}).filter(([k]) => !HIDDEN_SPECS.includes(k)));
+  p = { ...p, specs, image: viaCdn(p.image), images: p.images.map(viaCdn) };
   const image = LOCAL_IMAGES[p.slug] ?? p.image;
   if (!SITE_DISCOUNT) {
     return {
