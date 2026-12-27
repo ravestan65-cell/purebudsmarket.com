@@ -56,10 +56,6 @@ export function dictSubset(lang: LangCode, prefixes: string[]): Record<string, s
 
 /** Prefix sets for each hydrated component. */
 export const DICT_KEYS = {
-  ageGate: [
-    'age.', 'region.current', 'common.back',
-    'announce.labTested', 'product.discreet',
-  ],
   search: ['search.', 'common.searchPlaceholder', 'common.searchLong', 'common.close',
     'common.loading', 'nav.search'],
   cart: ['cart.', 'common.subtotal', 'common.checkout', 'common.remove', 'common.close',

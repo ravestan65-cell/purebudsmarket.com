@@ -111,9 +111,3 @@
     <span class="pcard-oos">{t('common.outOfStock')}</span>
   {/if}
 </article>
-
-<style>
-  .pcard-star { color: var(--lemon-500); font-size: var(--t-xs); line-height: 1; }
-  .pcard-rc { color: var(--ink-4); }
-  .pcard-meta .chip-strain .sw { width: 6px; height: 6px; }
-</style>

@@ -1,12 +1,12 @@
 {
   "name": "Pure Buds Market",
   "short_name": "Pure Buds",
-  "description": "Lab-tested cannabis, shipped discreetly across Europe.",
+  "description": "Flower, pre-rolls, vapes, edibles and concentrates, delivered.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#F5F6EF",
-  "theme_color": "#12331F",
+  "background_color": "#FFFFFF",
+  "theme_color": "#14181F",
   "icons": [
     {
       "src": "/icons/icon-192.png",

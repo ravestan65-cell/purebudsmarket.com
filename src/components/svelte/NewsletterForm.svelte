@@ -168,7 +168,8 @@
   .nl-page .nl-err { color: var(--danger); }
 
   @media (max-width: 480px) {
-    .nl-row { flex-direction: column; border-radius: var(--r-full); }
+    .nl-row { flex-direction: column; padding: .5rem; border-radius: 26px; }
+    .nl-input { flex: none; width: 100%; }
     .nl-btn { width: 100%; }
   }
 </style>

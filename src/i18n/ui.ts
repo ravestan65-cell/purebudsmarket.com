@@ -134,13 +134,11 @@ export const en = {
 
   /* -------------------------------------------------------------- age gate */
   'age.title': 'Are you {age} or older?',
-  'age.body': 'This store sells cannabis products intended for adults. You must be {age} or older to enter this site. We verify age again at checkout.',
+  'age.body': 'This store sells cannabis products intended for adults. You must be {age} or older to enter.',
   'age.yes': 'Yes, I am {age}+',
-  'age.no': 'No, take me back',
-  'age.remember': 'Remember me on this device for 30 days',
+  'age.no': 'No, exit',
   'age.denied': 'Sorry — you must be {age} or older',
   'age.deniedBody': 'You cannot access this store yet. If you entered your age by mistake, reload the page to try again.',
-  'age.disclaimer': 'By entering you accept our Terms of Service and Privacy Policy.',
 
   /* ------------------------------------------------------------- announce */
   'announce.sale': 'Real reductions on hundreds of products — updated daily',
@@ -152,9 +150,9 @@ export const en = {
 
   /* ------------------------------------------------------------------ home */
   'home.heroEyebrow': 'Flower · Edibles · Vapes · Concentrates',
-  'home.heroTitle': 'Premium cannabis, delivered discreetly',
-  'home.heroSub': 'Premium cannabis flower, edibles, vapes, concentrates and more — every order shipped in plain packaging.',
-  'home.heroCta': 'Shop the collection',
+  'home.heroTitle': 'Good bud, brought to your door',
+  'home.heroSub': 'Flower, pre-rolls, vapes, edibles and concentrates. Pick what you like, tell us where you are, and we’ll bring it over.',
+  'home.heroCta': 'Shop the menu',
   'home.heroCta2': 'Best sellers',
   'home.spotlight': 'Editor’s pick',
   'home.dealsTitle': 'This week’s reductions',
@@ -179,7 +177,7 @@ export const en = {
   'home.why1Body': 'Seeds arrive in the breeder’s original sealed packs, stored cool and dark until dispatch. Every product page carries the breeder’s own data sheet — genetics, THC, flowering time and yield — exactly as stated.',
   'home.why2': 'Discreet, tracked delivery',
   'home.why2Body': 'Plain packaging with no branding on the outside and a neutral sender name on the label. Tracked from our warehouse to your door.',
-  'home.why3': 'Fifteen years of doing this',
+  'home.why3': 'Adults 21+ only',
   'home.why3Body': 'We ship only where state law allows. Our shipping list is checked at checkout so you always know where you stand.',
   'home.why4': 'Real human support',
   'home.why4Body': 'A trained support team on the phone and on email, usually answering within a few hours on working days.',

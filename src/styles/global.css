@@ -1,127 +1,114 @@
 /* ==========================================================================
-   PURE BUDS MARKET — DESIGN SYSTEM v4 · "MAISON"
+   PURE BUDS MARKET — DESIGN SYSTEM v5 · "DEEP SPACE"
    ==========================================================================
 
-   A quiet, editorial storefront — closer to a botanical apothecary than a
-   head shop. Four ideas hold it together:
+   A bright, clean storefront. White home page (inner pages a breath of grey so
+   white panels read), space black and charcoal, and
+   one mint-teal taken from the label on the RYTHM Brownie Scout jar.
 
-   1. SOFT GEOMETRY.  Everything is rounded: pill buttons and chips, 20px
-      cards, 16px image wells. Structure comes from space and soft shadow,
-      never from hairline grids. Product grids are gapped, not ruled.
-
-   2. LEMON GREEN ON FOREST.  A deep forest green ink carries the chrome —
-      the header, the hero cards, every buying action — and one lemon green
-      (#C7ED61) is the single bright note on top of it. Beneath the fold the
-      page stays pale stone so product photography reads. Clay still marks
-      what is on sale; a muted teal is kept for links and info.
-
-   3. AIR.  15px body, generous section rhythm, four-up product grids.
-      Luxury reads as restraint — fewer borders, fewer boxes, more margin.
-
-   4. TYPE.  Plus Jakarta Sans, bold, for display — solid and clean, used for
-      headlines and prices. Manrope for text and UI (clean geometric sans,
-      legible at 12px in seven languages). Figures use tabular numerals.
+   1. MINT BUYS.  Mint (--lime) with black text is the add-to-bag action. Other
+      buttons are black. Orange is spent only on reductions, gold on stars.
+   2. SOFT, NOT BUBBLY. Pills for buttons and chips, 18px cards, 14px wells.
+   3. TYPE.  Bricolage Grotesque for headlines and prices, Figtree for text.
 
    TOKEN NAMES are historical so every component rethemes at once:
-     --ember-*   → LEMON GREEN (brand: 950-700 are the dark grounds,
-                   200-100 the bright accent)
-     --lemon-*   → CLAY   (sale, highlights)
-     --cobalt-*  → TEAL   (links, info, "in stock")
+     --ember-*   → BLACK (950-900) into TEAL (800-50)
+     --lemon-*   → ORANGE (sale, highlights)
+     --cobalt-*  → NEBULA BLUE (info)
+     --lime      → mint, the buying action; light note on black
    ========================================================================== */
 
 :root {
   /* ======================================================== 1. COLOUR ==== */
 
-  /* --- ember: brand (lemon green on forest green) ------------------------- */
-  --ember-950: #12331F;
-  --ember-900: #17402A;
-  --ember-800: #1D4E33;
-  --ember-700: #245E3D;
-  --ember-600: #2C6F48;
-  --ember-500: #388253;
-  --ember-400: #4F9E6C;
-  --ember-300: #79BE92;
-  --ember-200: #C7ED61;
-  --ember-100: #E1F7A5;
-  --ember-50:  #F3FBDC;
+  /* --- ember: brand black + teal ------------------------- */
+  --ember-950: #101319;
+  --ember-900: #14181F;
+  --ember-800: #0E5F59;
+  --ember-700: #0F6B64;
+  --ember-600: #0F766E;
+  --ember-500: #2A938A;
+  --ember-400: #56B3A9;
+  --ember-300: #86D3CB;
+  --ember-200: #B4E5DF;
+  --ember-100: #D5F1ED;
+  --ember-50:  #EDF8F6;
 
-  /* The lemon itself — the one bright note. Always sits on a dark ground,
-     always carries --ember-950 as its text colour. */
-  --lime:     #C7ED61;
-  --lime-dim: #A4CE3C;
-  --lime-ink: #080C04;
+  /* Mint: buying actions, and accents on black. Carries --lime-ink as text. */
+  --lime:     #86D3CB;
+  --lime-dim: #56B3A9;
+  --lime-ink: #101319;
 
-  /* --- cobalt: links, info, stock (muted teal) --------------------------- */
-  --cobalt-950: #0C1F22;
-  --cobalt-900: #123036;
-  --cobalt-800: #19424A;
-  --cobalt-700: #21565F;
-  --cobalt-600: #2B6B76;
-  --cobalt-500: #3A828E;
-  --cobalt-400: #5E9DA8;
-  --cobalt-300: #8FBDC5;
-  --cobalt-200: #C0DADE;
-  --cobalt-100: #DEECEE;
-  --cobalt-50:  #EFF6F7;
+  /* --- cobalt: links, info, stock (blue) --------------------------- */
+  --cobalt-950: #0F1A2B;
+  --cobalt-900: #1A2C48;
+  --cobalt-800: #274371;
+  --cobalt-700: #35598F;
+  --cobalt-600: #456DA8;
+  --cobalt-500: #7395C6;
+  --cobalt-400: #93AFD6;
+  --cobalt-300: #B3C7E3;
+  --cobalt-200: #CFDCEE;
+  --cobalt-100: #E3EBF6;
+  --cobalt-50:  #F1F5FA;
 
-  /* --- lemon: highlight (clay) — sale, callouts -------------------------- */
-  --lemon-900: #55210F;
-  --lemon-800: #7A2F17;
-  --lemon-700: #9C3F20;
-  --lemon-600: #B4502B;
-  --lemon-500: #C4663F;
-  --lemon-400: #D4845F;
-  --lemon-300: #E3A686;
-  --lemon-200: #EFC9B3;
-  --lemon-100: #F6E2D5;
-  --lemon-50:  #FBF2EB;
+  /* --- lemon: highlight (orange) — sale, callouts -------------------------- */
+  --lemon-900: #4F2008;
+  --lemon-800: #7A3410;
+  --lemon-700: #A34715;
+  --lemon-600: #B54F19;
+  --lemon-500: #C2571F;
+  --lemon-400: #DC8450;
+  --lemon-300: #EBAE8A;
+  --lemon-200: #F4CFB8;
+  --lemon-100: #FAE6DA;
+  --lemon-50:  #FDF5F0;
 
-  /* --- neutrals: warm bone ------------------------------------------------ */
-  --ink:     #161A12;
-  --ink-2:   #434A3B;
-  --ink-3:   #646B5A;   /* AA at 13px+ on stone */
-  --ink-4:   #A1A795;   /* disabled / decorative only */
-  --line:    #DEE2D1;
-  --line-2:  #E9ECDF;
+  /* --- neutrals: cool grey ------------------------------------------------ */
+  --ink:     #14181F;
+  --ink-2:   #434A55;
+  --ink-3:   #626A76;   /* AA at 13px+ on stone */
+  --ink-4:   #A2A9B3;   /* disabled / decorative only */
+  --line:    #DCE1E5;
+  --line-2:  #E7EBEE;
   --line-3:  rgba(255, 255, 255, .12);   /* hairlines on dark */
-  --bg:      #F5F6EF;   /* page ground */
+  --bg:      #F5F7F8;   /* page ground */
   --paper:   #FFFFFF;   /* cards, panels */
-  --paper-2: #EEF1E4;   /* wells, soft fills */
-  --paper-3: #E2E7D3;
-  --cream:   #F9FAF3;
-  --dark:    #12331F;   /* forest green */
-  --dark-2:  #17402A;
+  --paper-2: #F1F4F5;   /* wells, soft fills */
+  --paper-3: #E1E6E9;
+  --cream:   #F8FAFA;
+  --dark:    #14181F;   /* space black */
+  --dark-2:  #232935;
 
   /* --- semantic ------------------------------------------------------- */
-  --ok:        var(--ember-600);
-  --ok-bg:     var(--ember-50);
+  --ok:        #0B7A53;
+  --ok-bg:     #E8F8F1;
   --warn:      var(--lemon-800);
   --warn-bg:   var(--lemon-50);
-  --danger:    #A8322A;
-  --danger-bg: #FBECEA;
+  --danger:    #B42318;
+  --danger-bg: #FEF1F0;
   --info:      var(--cobalt-700);
   --info-bg:   var(--cobalt-50);
 
   /* --- strain colour coding — cards, PDP, filters ----------------------- */
-  --indica-fg: #4E3561;
-  --indica-bd: #D9CCE3;
-  --indica-bg: #F3EEF7;
-  --sativa-fg: var(--lemon-800);
-  --sativa-bd: var(--lemon-200);
-  --sativa-bg: var(--lemon-50);
-  --hybrid-fg: var(--ember-700);
-  --hybrid-bd: var(--ember-200);
-  --hybrid-bg: var(--ember-50);
-  --cbd-fg:    var(--cobalt-800);
-  --cbd-bd:    var(--cobalt-200);
-  --cbd-bg:    var(--cobalt-50);
+  --indica-fg: #51459A;
+  --indica-bd: #D8D4F0;
+  --indica-bg: #F1EFFB;
+  --sativa-fg: #8A4B00;
+  --sativa-bd: #FBDDAE;
+  --sativa-bg: #FFF6E5;
+  --hybrid-fg: #274371;
+  --hybrid-bd: #CFDCEE;
+  --hybrid-bg: #EDF2F9;
+  --cbd-fg:    #0E5F59;
+  --cbd-bd:    #B4E5DF;
+  --cbd-bg:    #E6F6F3;
 
   /* ========================================================== 2. TYPE ==== */
 
-  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
-    Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Plus Jakarta Sans", "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  /* No mono face any more — figures use tabular Manrope. */
+  --font-sans: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: "Bricolage Grotesque", "Figtree", ui-sans-serif, system-ui, sans-serif;
+  /* No mono face — figures use tabular Figtree. */
   --font-mono: var(--font-sans);
 
   --t-3xs: .6875rem;   /* 11px — micro labels */
@@ -134,37 +121,37 @@
 
   /* ======================================================== 3. RADIUS ==== */
 
-  --r-xs:   4px;
-  --r-sm:   4px;
-  --r-md:   4px;
-  --r-lg:   4px;
-  --r-xl:   4px;
-  --r-2xl:  4px;
-  --r-full: 4px;
+  --r-xs:   8px;
+  --r-sm:   10px;
+  --r-md:   12px;
+  --r-lg:   14px;
+  --r-xl:   18px;
+  --r-2xl:  26px;
+  --r-full: 999px;
 
-  --r-card:  4px;
-  --r-panel: 4px;
-  --r-media: 4px;
-  --r-input: 4px;
-  --r-btn:   4px;
-  --r-chip:  4px;
+  --r-card:  18px;
+  --r-panel: 20px;
+  --r-media: 14px;
+  --r-input: 12px;
+  --r-btn:   999px;
+  --r-chip:  999px;
 
   /* ======================================================== 4. LAYOUT ==== */
 
-  --wrap: 1360px;
+  --wrap: 1380px;
   --wrap-narrow: 760px;
   --gut: clamp(1rem, 3vw, 2.5rem);
-  --header-h: 108px;
+  --header-h: 124px;
 
   /* ======================================================== 5. EFFECTS === */
 
-  --shadow-xs: 0 1px 2px rgba(22, 26, 18, .05);
-  --shadow-sm: 0 2px 10px rgba(22, 26, 18, .06);
-  --shadow:    0 12px 32px rgba(22, 26, 18, .08);
-  --shadow-lg: 0 24px 60px rgba(22, 26, 18, .12);
-  --shadow-xl: 0 40px 90px rgba(22, 26, 18, .18);
-  --shadow-leaf: 0 10px 24px rgba(18, 51, 31, .28);
-  --shadow-grape: 0 10px 24px rgba(33, 86, 95, .2);
+  --shadow-xs: 0 1px 2px rgba(16, 19, 25, .05);
+  --shadow-sm: 0 2px 10px rgba(16, 19, 25, .06);
+  --shadow:    0 12px 32px rgba(16, 19, 25, .08);
+  --shadow-lg: 0 24px 60px rgba(16, 19, 25, .12);
+  --shadow-xl: 0 40px 90px rgba(16, 19, 25, .18);
+  --shadow-leaf: 0 8px 22px rgba(42, 147, 138, .28);
+  --shadow-grape: 0 8px 22px rgba(69, 109, 168, .2);
 
   --ring: 0 0 0 3px var(--ember-100);
   --ring-grape: 0 0 0 3px var(--cobalt-100);
@@ -344,26 +331,13 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 0; }
   display: inline-flex;
   align-items: center;
   gap: .5rem;
-  font-family: var(--font-sans);
-  font-size: var(--t-2xs);
+  font-size: var(--t-sm);
   font-weight: 600;
-  letter-spacing: .16em;
-  text-transform: uppercase;
   color: var(--ember-600);
 }
 .eyebrow-accent { color: var(--lemon-700); }
 .eyebrow-grape { color: var(--cobalt-700); }
 .eyebrow-light { color: var(--ember-200); }
-
-/* A small leading dot. */
-.eyebrow::before {
-  content: "";
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: currentColor;
-  flex: none;
-}
 
 .h1 { font-size: clamp(2.25rem, 5.4vw, 4.25rem); letter-spacing: -.035em; line-height: 1.02; }
 .h2 { font-size: clamp(1.875rem, 3.6vw, 2.75rem); letter-spacing: -.025em; }
@@ -440,9 +414,9 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 0; }
 .btn:active { transform: scale(.98); }
 .btn[disabled], .btn[aria-disabled="true"] { opacity: .4; pointer-events: none; }
 
-/* the one lemon button — buying actions only */
+/* the buying action */
 .btn-accent { --btn-bg: var(--lime); --btn-bd: var(--lime); --btn-fg: var(--lime-ink); }
-.btn-accent:hover { --btn-bg: var(--ember-100); --btn-bd: var(--ember-100); color: var(--lime-ink); box-shadow: var(--shadow-leaf); }
+.btn-accent:hover { --btn-bg: var(--ember-200); --btn-bd: var(--ember-200); color: var(--lime-ink); }
 
 .btn-clay { --btn-bg: var(--lemon-500); --btn-bd: var(--lemon-500); --btn-fg: #fff; }
 .btn-clay:hover { --btn-bg: var(--lemon-600); --btn-bd: var(--lemon-600); color: #fff; }
@@ -582,17 +556,17 @@ a.pill:hover, button.pill:hover { border-color: var(--ink); color: var(--ink); b
   border-radius: 50%;
   background: var(--ink-4);
 }
-.sw-indica { background: #7A5A92; }
-.sw-sativa { background: var(--lemon-500); }
-.sw-hybrid { background: var(--ember-500); }
-.sw-cbd    { background: var(--cobalt-500); }
+.sw-indica { background: #7C4DFF; }
+.sw-sativa { background: #F5A524; }
+.sw-hybrid { background: var(--cobalt-500); }
+.sw-cbd    { background: var(--ember-400); }
 
 /* ==========================================================================
    FORM CONTROLS
    ========================================================================== */
 
 .field { display: block; }
-.field + .field { margin-top: 1rem; }
+.field + .field, .field-row + .field, .field + .field-row, .field-row + .field-row { margin-top: 1rem; }
 
 .label {
   display: block;
@@ -649,7 +623,7 @@ a.pill:hover, button.pill:hover { border-color: var(--ink); color: var(--ink); b
   flex: none;
   margin-top: .125rem;
   border: 1.5px solid var(--ink-4);
-  border-radius: var(--r-full);
+  border-radius: 5px;
   background: #fff;
   cursor: pointer;
   transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease);
@@ -669,7 +643,7 @@ a.pill:hover, button.pill:hover { border-color: var(--ink); color: var(--ink); b
 .field-row > .field + .field { margin-top: 0; }
 @media (max-width: 560px) {
   .field-row { grid-template-columns: 1fr; }
-  .field-row > .field + .field { margin-top: 1rem; }
+  .field-row > .field + .field, .field-row + .field, .field + .field-row, .field-row + .field-row { margin-top: 1rem; }
 }
 
 /* ==========================================================================
@@ -726,8 +700,6 @@ a.pill:hover, button.pill:hover { border-color: var(--ink); color: var(--ink); b
   display: block;
   font-size: var(--t-3xs);
   font-weight: 600;
-  letter-spacing: .12em;
-  text-transform: uppercase;
   color: var(--ink-3);
 }
 .stat-tile-v {
@@ -771,12 +743,12 @@ a.pill:hover, button.pill:hover { border-color: var(--ink); color: var(--ink); b
   place-items: center;
   width: var(--brand-h);
   height: var(--brand-h);
-  border-radius: var(--r-btn);
+  border-radius: 30%;
   background: var(--ember-900);
-  color: var(--ember-100);
+  color: var(--lime);
   flex: none;
 }
-.brandmark-tile svg { width: 58%; height: 58%; }
+.brandmark-tile svg { width: 60%; height: 60%; }
 .brandmark-word {
   display: flex;
   flex-direction: column;
@@ -799,15 +771,13 @@ a.pill:hover, button.pill:hover { border-color: var(--ink); color: var(--ink); b
   font-family: var(--font-sans);
   font-weight: 600;
   font-size: calc(var(--brand-h) * .2);
-  letter-spacing: .32em;
-  text-transform: uppercase;
   color: var(--ink-3);
   white-space: nowrap;
   margin-right: -.32em;
 }
 .brandmark-light { color: #fff; }
 .brandmark-light:hover { color: #fff; }
-.brandmark-light .brandmark-tile { background: var(--ember-100); color: var(--ember-900); }
+.brandmark-light .brandmark-tile { background: var(--lime); color: var(--ember-900); }
 .brandmark-light .brandmark-name i { color: var(--ember-200); }
 .brandmark-light .brandmark-sub { color: rgba(255,255,255,.55); }
 .brandmark-full { --brand-h: 56px; }
@@ -887,7 +857,7 @@ a.pill:hover, button.pill:hover { border-color: var(--ink); color: var(--ink); b
 .notice-grape { background: var(--cobalt-50); box-shadow: inset 0 0 0 1px var(--cobalt-100); }
 .notice-danger { background: var(--danger-bg); box-shadow: inset 0 0 0 1px #F2C9C4; }
 
-.stars { display: inline-flex; gap: 1px; color: var(--lemon-500); }
+.stars { display: inline-flex; gap: 1px; color: #F5A524; }
 .stars svg { width: 13px; height: 13px; }
 
 .ratio { position: relative; overflow: hidden; background: var(--paper-2); border-radius: var(--r-media); }
@@ -969,8 +939,6 @@ table.data th, table.data td { padding: .75rem 1rem; text-align: left; }
 table.data thead th {
   background: var(--paper-2);
   font-size: var(--t-3xs);
-  text-transform: uppercase;
-  letter-spacing: .12em;
   color: var(--ink-3);
   font-weight: 700;
 }
@@ -1001,7 +969,7 @@ table.data tbody tr:hover { background: var(--cream); }
 .hide-mobile { }
 .only-mobile { display: none; }
 @media (max-width: 900px) {
-  :root { --header-h: 56px; }
+  :root { --header-h: 62px; }
   .hide-mobile { display: none !important; }
   .only-mobile { display: initial; }
 }
@@ -1017,35 +985,32 @@ table.data tbody tr:hover { background: var(--cream); }
    Shared by ProductCard.astro (server) and PCard.svelte (client). Both render
    the same DOM so the grid never flickers between two designs.
 
-   Anatomy:
-     media   — rounded bone well, product floating on it; pill tags top-left,
-               round wishlist top-right
-     body    — brand (small caps), name, strain + one or two figures, rating
-     foot    — bold price on the left, compact "Add to Bag" pill on the right
+     media  — pale grey well; the packshot multiplies into it
+     body   — brand, name, strain + figures, rating when there is one
+     foot   — price left, "Add" pill right
 
-   The add pill is absolutely placed into the foot row so the DOM order
-   (body → action) stays identical to the Svelte twin. On phones it drops
-   below the price at full width.
+   The card is a size container: below 250px (phones, dense grids) the pill
+   collapses to a round "+" so the price never has to wrap around it.
    ========================================================================== */
 
 .pcard {
-  --pc-pad: clamp(.75rem, 1.2vw, 1rem);
+  container-type: inline-size;
+  position: relative;
   display: flex;
   flex-direction: column;
-  position: relative;
   height: 100%;
-  padding: .5rem;
   background: var(--paper);
+  border: 1px solid var(--line-2);
   border-radius: var(--r-card);
-  transition: box-shadow var(--mid) var(--ease), transform var(--mid) var(--ease);
+  transition: border-color var(--fast) var(--ease), box-shadow var(--mid) var(--ease);
 }
-.pcard:hover { z-index: 2; box-shadow: var(--shadow); transform: translateY(-3px); }
-.pcard-bordered { box-shadow: inset 0 0 0 1px var(--line-2); }
+.pcard:hover { border-color: var(--ember-300); box-shadow: 0 10px 30px rgba(16, 19, 25, .1); }
 
 /* ---- media ---- */
 .pcard-media {
   position: relative;
   aspect-ratio: 1 / 1;
+  margin: .5rem .5rem 0;
   overflow: hidden;
   border-radius: var(--r-media);
   background: var(--paper-2);
@@ -1054,74 +1019,66 @@ table.data tbody tr:hover { background: var(--cream); }
 .pcard-media img {
   width: 100%;
   height: 100%;
-  object-fit: cover;   /* photo fills the whole rounded well */
-  padding: 0;
+  object-fit: contain;
+  padding: 7%;
+  mix-blend-mode: multiply;
   transition: transform var(--slow) var(--ease-out);
 }
 .pcard:hover .pcard-media img { transform: scale(1.04); }
 
 .pcard-badges {
   position: absolute;
-  top: .4375rem;
-  left: .4375rem;
+  top: .625rem;
+  left: .625rem;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
   gap: .25rem;
-  z-index: 2;
-  max-width: calc(100% - 3.5rem);
+  max-width: calc(100% - 3.75rem);
 }
+.pcard-badges .badge { padding: .25rem .5625rem; font-size: var(--t-3xs); letter-spacing: 0; }
 
 .pcard-wish {
   position: absolute;
-  top: .375rem;
-  right: .375rem;
+  top: .5rem;
+  right: .5rem;
   z-index: 3;
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
   display: grid;
   place-items: center;
-  border-radius: var(--r-btn);
-  background: rgba(255, 255, 255, .9);
-  backdrop-filter: blur(6px);
+  border-radius: 50%;
+  background: #fff;
   color: var(--ink-2);
-  box-shadow: var(--shadow-xs);
-  opacity: .9;
-  transition: color var(--fast) var(--ease), background var(--fast) var(--ease), transform var(--fast) var(--ease), opacity var(--fast) var(--ease);
+  transition: color var(--fast) var(--ease);
 }
-.pcard-wish:hover { color: var(--lemon-600); background: #fff; transform: scale(1.06); opacity: 1; }
-.pcard-wish[aria-pressed="true"] { color: var(--lemon-600); opacity: 1; }
-.pcard-wish[aria-pressed="true"] svg { fill: var(--lemon-500); }
+.pcard-wish:hover, .pcard-wish[aria-pressed="true"] { color: var(--lemon-600); }
+.pcard-wish[aria-pressed="true"] svg { fill: currentColor; }
 
 /* ---- body ---- */
 .pcard-body {
-  padding: var(--pc-pad) calc(var(--pc-pad) - .375rem) .25rem;
   display: flex;
   flex-direction: column;
-  gap: .25rem;
   flex: 1;
+  padding: .875rem 1rem 1rem;
 }
-
 .pcard-brand {
-  order: -1;
-  font-size: var(--t-3xs);
-  font-weight: 700;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--ink-3);
+  font-size: var(--t-xs);
+  font-weight: 500;
   line-height: 1.3;
+  color: var(--ink-3);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
 .pcard-name {
+  margin-top: .1875rem;
   font-family: var(--font-sans);
-  font-size: var(--t-base);
+  font-size: 1rem;
   font-weight: 600;
   line-height: 1.3;
-  letter-spacing: -.005em;
-  text-wrap: wrap;   /* fill the card width; headings default to balance */
+  letter-spacing: -.01em;
+  text-wrap: wrap;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -1130,138 +1087,102 @@ table.data tbody tr:hover { background: var(--cream); }
   min-height: calc(2 * 1.3em);
 }
 .pcard-name a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
-.pcard-name a:hover { color: var(--ink); }
+.pcard-name a:hover { color: var(--ember-600); }
 
-/* ---- meta row ---- */
 .pcard-meta {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
   gap: .25rem;
-  margin-top: .375rem;
-  max-height: 1.625rem;
+  margin-top: .5rem;
+  height: 1.5rem;       /* one line; whatever does not fit is dropped */
   overflow: hidden;
 }
-.pcard-meta .chip {
-  display: inline-flex;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.pcard-meta .chip-format { max-width: 10em; display: inline-block; }
-.chip-spec { background: var(--paper); border-color: var(--line); color: var(--ink); }
+.pcard-meta .chip { height: 1.5rem; padding: 0 .5625rem; font-size: var(--t-2xs); border: 0; }
+.pcard-meta .chip-format { display: inline-block; line-height: 1.5rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 
-.pcard-type { font-size: var(--t-xs); color: var(--ink-3); line-height: 1.4; }
-.pcard-desc { font-size: var(--t-sm); color: var(--ink-2); margin-top: .5rem; }
-.pcard-rating { display: flex; align-items: center; gap: .3125rem; margin-top: .25rem; font-size: var(--t-xs); color: var(--ink-3); }
-.pcard-rating .mono { font-weight: 700; color: var(--ink); }
-.pcard-rating-none > :not(.pcard-low) { visibility: hidden; }
+.pcard-desc { margin-top: .5rem; font-size: var(--t-sm); color: var(--ink-2); }
+.pcard-rating { display: flex; align-items: center; gap: .25rem; margin-top: .5rem; font-size: var(--t-xs); color: var(--ink-3); }
+.pcard-rating .mono { font-weight: 600; color: var(--ink); }
+.pcard-rating-none > :not(.pcard-low) { display: none; }
+.pcard-rating-none:not(:has(.pcard-low)) { display: none; }
+.pcard-star { color: #F5A524; font-size: var(--t-sm); line-height: 1; }
+.pcard-rc { color: var(--ink-3); }
+.pcard-low { font-size: var(--t-xs); font-weight: 600; color: var(--lemon-700); }
+.pcard-rating:not(.pcard-rating-none) .pcard-low { margin-left: auto; }
 
 /* ---- price row ---- */
 .pcard-foot {
   display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0 .375rem;
+  flex-direction: column-reverse;
+  justify-content: center;
+  gap: .25rem;
+  min-height: 44px;
   margin-top: auto;
-  padding-top: .25rem;
+  padding-right: 3rem;
   line-height: 1;
 }
-.pcard-was {
-  order: 2;
-  font-size: var(--t-xs);
-  color: var(--ink-3);
-  text-decoration: line-through;
-  text-decoration-thickness: 1px;
-}
-.pcard-price { display: flex; align-items: baseline; gap: .25rem; }
-.pcard-from { font-size: var(--t-3xs); color: var(--ink-3); font-weight: 600; }
+.pcard-body > :nth-last-child(2) { margin-bottom: .875rem; }
+.pcard-price { display: flex; align-items: baseline; gap: .25rem; white-space: nowrap; }
 .pcard-now {
   font-family: var(--font-display);
-  font-size: 1.0625rem;
+  font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: -.02em;
-  line-height: 1;
   color: var(--ink);
 }
-.pcard-foot .pcard-was + .pcard-price .pcard-now { color: var(--lemon-700); }
-.pcard-size {
-  font-size: var(--t-3xs);
-  font-weight: 600;
-  color: var(--ink-3);
-}
+.pcard-from, .pcard-size, .pcard-was { font-size: var(--t-2xs); font-weight: 500; color: var(--ink-3); }
+.pcard-was { text-decoration-thickness: 1px; }
 
-/* ---- action: full-width "Add to Bag" button under the price, on every card ---- */
+/* ---- action ---- */
 .pcard-add {
-  position: relative;
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
   z-index: 2;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: .375rem;
-  height: 38px;
-  margin: .375rem calc(var(--pc-pad) - .375rem) .25rem;
-  width: calc(100% - 2 * (var(--pc-pad) - .375rem));
-  padding: 0 .875rem;
-  border: 1.5px solid var(--ember-900);
+  height: 44px;
+  padding: 0 1.125rem 0 .9375rem;
   border-radius: var(--r-btn);
-  background: var(--ember-900);
-  color: #fff;
-  font-size: var(--t-xs);
-  font-weight: 700;
+  background: var(--lime);
+  color: var(--lime-ink);
+  font-size: var(--t-sm);
+  font-weight: 600;
   white-space: nowrap;
-  transition: background var(--fast) var(--ease), box-shadow var(--fast) var(--ease), transform var(--fast) var(--ease);
+  transition: background var(--fast) var(--ease), transform var(--fast) var(--ease);
 }
-.pcard-add svg { flex: none; width: 15px; height: 15px; }
-.pcard-add:hover { background: var(--ember-700); border-color: var(--ember-700); color: #fff; box-shadow: var(--shadow-leaf); }
-.pcard-add:active { transform: scale(.98); }
-.pcard-add[data-added="1"] { background: var(--ember-500); border-color: var(--ember-500); color: #fff; }
+.pcard-add svg { flex: none; width: 16px; height: 16px; }
+.pcard-add:hover { background: var(--ember-200); }
+.pcard-add:active { transform: scale(.96); }
+.pcard-add[data-added="1"] { background: var(--ok); color: #fff; }
 
-.pcard-oos {
-  display: grid;
-  place-items: center;
-  height: 40px;
-  margin: .5rem calc(var(--pc-pad) - .375rem) .25rem;
-  border: 1.5px solid var(--line-2);
-  border-radius: var(--r-btn);
-  background: var(--paper-2);
-  color: var(--ink-3);
-  font-size: var(--t-xs);
-  font-weight: 700;
+@container (max-width: 279px) {
+  .pcard-add { width: 44px; padding: 0; }
+  .pcard-add-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@container (max-width: 220px) {
+  .pcard-body { padding: .75rem; }
+  .pcard-name { font-size: .9375rem; }
+  .pcard-now { font-size: 1.125rem; }
+  .pcard-add { right: .625rem; bottom: .75rem; }
+  .pcard-size { display: none; }
 }
 
-.pcard-quick { position: relative; z-index: 2; }
-.pcard-view { position: relative; z-index: 2; align-self: flex-start; margin-top: .5rem; }
+.pcard-oos { position: absolute; right: 1rem; bottom: 1.75rem; font-size: var(--t-xs); font-weight: 600; color: var(--ink-3); }
+@container (max-width: 279px) { .pcard-oos { display: none; } }   /* the badge already says it */
 
-/* ---- compact (sidebars, cross-sells) ---- */
-.pcard-compact { --pc-pad: .625rem; }
-.pcard-compact .pcard-name { font-size: var(--t-sm); }
-.pcard-compact .pcard-now { font-size: 1rem; }
-.pcard-compact .pcard-add { height: 32px; }
+.pcard-view { position: relative; z-index: 2; align-self: flex-start; margin-top: .75rem; }
 
 /* ---- list layout (shop list view) ---- */
-.pcard-list {
-  display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  gap: 0 .5rem;
-}
-.pcard-list .pcard-media {
-  grid-row: 1 / span 2;
-  width: 100%;
-  aspect-ratio: 1;
-}
-.pcard-list .pcard-body { padding: .75rem 1rem .5rem; }
-.pcard-list .pcard-name { min-height: 0; font-size: var(--t-md); }
-.pcard-list .pcard-meta { max-height: none; }
-.pcard-list .pcard-foot { padding-right: 0; }
-.pcard-list .pcard-add, .pcard-list .pcard-oos { position: absolute; right: 1.25rem; bottom: 1.25rem; width: auto; margin: 0; }
-.pcard-list .pcard-foot { padding-right: 9rem; }
-@media (max-width: 640px) {
-  .pcard-list { grid-template-columns: 1fr; }
-  .pcard-list .pcard-media { grid-row: auto; }
-  .pcard-list .pcard-foot { padding-right: 0; }
-  .pcard-list .pcard-add, .pcard-list .pcard-oos { position: relative; right: auto; bottom: auto; width: auto; margin: .5rem 1rem .5rem; }
-}
+.pcard-list { display: grid; grid-template-columns: 200px minmax(0, 1fr); }
+.pcard-list .pcard-media { margin: .5rem; }
+.pcard-list .pcard-body { padding: 1.25rem 1rem; }
+.pcard-list .pcard-name { min-height: 0; font-size: 1.125rem; }
+.pcard-list .pcard-meta { height: auto; }
+@media (max-width: 640px) { .pcard-list { grid-template-columns: 116px minmax(0, 1fr); } }
+
 
 /* ==========================================================================
    PRODUCT GRIDS — four up, gapped
@@ -1270,7 +1191,7 @@ table.data tbody tr:hover { background: var(--cream); }
 .pgrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(.375rem, .8vw, .625rem);
+  gap: clamp(.625rem, 1.2vw, 1.125rem);
 }
 .pgrid > * { min-width: 0; }
 .pgrid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }

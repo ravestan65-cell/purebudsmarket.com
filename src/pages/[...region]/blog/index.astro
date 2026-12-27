@@ -130,7 +130,7 @@ const topicLabel = (id: string) => L(BLOG_TOPICS.find((x) => x.id === id)?.label
     transition: box-shadow var(--mid) var(--ease);
   }
   .blead:hover { color: inherit; box-shadow: var(--shadow-lg); }
-  .blead-img { position: relative; overflow: hidden; border-radius: var(--r-full); background: var(--paper-2); min-height: 340px; }
+  .blead-img { position: relative; overflow: hidden; border-radius: var(--r-2xl); background: var(--paper-2); min-height: 340px; }
   .blead-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 12%; mix-blend-mode: multiply; transition: transform var(--slow) var(--ease-out); }
   .blead:hover .blead-img img { transform: scale(1.05); }
   .blead-tag, .bcard-topic {

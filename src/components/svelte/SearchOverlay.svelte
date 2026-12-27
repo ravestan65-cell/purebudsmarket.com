@@ -283,7 +283,7 @@
   .sscrim {
     position: fixed;
     inset: 0;
-    background: rgba(10, 15, 5, .42);
+    background: rgba(16, 19, 25, .42);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
     z-index: 150;
@@ -354,8 +354,6 @@
   .slabel {
     font-size: var(--t-3xs);
     font-weight: 700;
-    letter-spacing: .16em;
-    text-transform: uppercase;
     color: var(--ink-3);
     padding: 1rem 0 .5rem;
   }
@@ -393,8 +391,6 @@
   .srow-brand {
     font-size: var(--t-3xs);
     font-weight: 700;
-    letter-spacing: .12em;
-    text-transform: uppercase;
     color: var(--ink-3);
     overflow: hidden;
     text-overflow: ellipsis;

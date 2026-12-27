@@ -285,8 +285,6 @@
     padding: .5rem 1rem 0;
     font-size: var(--t-3xs);
     font-weight: 700;
-    letter-spacing: .14em;
-    text-transform: uppercase;
     color: var(--ink-3);
   }
   .ctable thead th.tr { text-align: right; }
@@ -306,8 +304,6 @@
   .cline-brand {
     font-size: var(--t-3xs);
     font-weight: 700;
-    letter-spacing: .14em;
-    text-transform: uppercase;
     color: var(--ink-3);
   }
   .cline-name { font-size: var(--t-base); font-weight: 600; display: block; line-height: 1.35; margin-top: .125rem; }
@@ -362,7 +358,7 @@
 
   .cpromo { padding: 1rem; margin-bottom: 1rem; border-radius: var(--r-md); background: var(--paper-2); }
   .cpromo-row { display: flex; gap: .375rem; }
-  .cpromo-row .input { flex: 1; min-width: 0; min-height: 44px; border-radius: var(--r-full); font-size: var(--t-sm); letter-spacing: .06em; text-transform: uppercase; }
+  .cpromo-row .input { flex: 1; min-width: 0; min-height: 44px; border-radius: var(--r-full); font-size: var(--t-sm); }
   .cpromo-row .btn { flex: none; min-height: 44px; }
   .cpromo-ok { color: var(--ember-700); margin-top: .5rem; font-weight: 700; }
   .cpromo-bad { color: var(--danger); margin-top: .5rem; }

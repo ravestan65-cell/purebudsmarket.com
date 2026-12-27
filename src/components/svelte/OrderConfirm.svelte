@@ -160,8 +160,6 @@
   .oline-brand {
     font-size: var(--t-3xs);
     font-weight: 700;
-    letter-spacing: .14em;
-    text-transform: uppercase;
     color: var(--ink-3);
   }
   .oline-n { font-size: var(--t-sm); font-weight: 600; line-height: 1.35; }

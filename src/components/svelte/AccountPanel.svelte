@@ -280,7 +280,7 @@
   .acards { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
   @media (max-width: 560px) { .acards { grid-template-columns: 1fr; } }
   .acard { border-radius: var(--r-lg); background: var(--paper-2); padding: 1.125rem 1.25rem; }
-  .acard-t { font-size: var(--t-3xs); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); margin-bottom: .5rem; }
+  .acard-t { font-size: var(--t-3xs); font-weight: 700; color: var(--ink-3); margin-bottom: .5rem; }
   .acard-b { font-size: var(--t-sm); line-height: 1.6; color: var(--ink-2); }
 
   .arewards { text-align: center; padding: 1.5rem 1rem; border-radius: var(--r-lg); background: var(--ember-50); }

@@ -3,6 +3,7 @@ import type { Region } from '../config/regions';
 import { alternates } from '../config/regions';
 import { DICT_KEYS, dictSubset } from '../i18n';
 import { SUPPORT_EMAIL, SUPPORT_PHONE_TEL } from '../config/contact';
+import AgeGate from '../components/AgeGate.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/global.css';
@@ -124,19 +125,19 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [...baseSchema, ...
     <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#245E3D" />
+    <meta name="theme-color" content="#14181F" />
 
     <!--
       Typeface pair — the reasoning lives in src/styles/global.css:
-        Plus Jakarta Sans → display: headlines, prices (bold, clean)
-        Manrope           → body copy and UI
+        Bricolage Grotesque → display: headlines, prices
+        Figtree             → body copy and UI
       One request, `display=swap`.
     -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Manrope:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400..700&display=swap"
     />
 
     <meta property="og:type" content="website" />
@@ -168,6 +169,8 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [...baseSchema, ...
   </head>
 
   <body>
+    <AgeGate region={region} />
+
     <a class="skip-link" href="#main">Skip to content</a>
 
     <Header region={region} path={path} />

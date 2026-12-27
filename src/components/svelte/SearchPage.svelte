@@ -140,8 +140,6 @@
   .qlabel {
     font-size: var(--t-3xs);
     font-weight: 700;
-    letter-spacing: .16em;
-    text-transform: uppercase;
     color: var(--ink-3);
     margin-bottom: .75rem;
   }

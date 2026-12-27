@@ -1,0 +1,140 @@
+---
+/**
+ * 21+ pop-up, with today's store notice (src/config/notice.ts).
+ *
+ * A native modal <dialog>: the browser traps focus, makes the page behind it
+ * inert and paints it above everything, the chat widget included. The script
+ * is inline and runs as the parser reaches it, so an unverified visitor never
+ * sees the store flash up before the question.
+ *
+ * A "yes" is remembered for 30 days, or until the notice `id` changes.
+ */
+import type { Region } from '../config/regions';
+import { url } from '../config/regions';
+import { useTranslations } from '../i18n';
+import { STORE_NOTICE } from '../config/notice';
+import Icon from './Icon.astro';
+
+interface Props { region: Region }
+const { region } = Astro.props;
+const t = useTranslations(region.lang);
+const age = region.minAge;
+const noticeId = STORE_NOTICE.enabled ? STORE_NOTICE.id : '';
+---
+
+<dialog class="ag" id="age-gate" aria-labelledby="ag-title" closedby="none">
+  <div class="ag-card">
+    <span class="brandmark ag-brand">
+      <span class="brandmark-tile"><Icon name="brand" size={26} stroke={1.6} /></span>
+      <span class="brandmark-word"><span class="brandmark-name">Pure Buds <i>Market</i></span></span>
+    </span>
+
+    <div data-ag-ask>
+      <h2 class="ag-title" id="ag-title">{t('age.title', { age })}</h2>
+      <p class="ag-text">{t('age.body', { age })}</p>
+
+      {STORE_NOTICE.enabled && (
+        <div class="ag-notice">
+          {STORE_NOTICE.paragraphs.map((p) => <p>{p}</p>)}
+        </div>
+      )}
+
+      <div class="ag-actions">
+        <button class="btn btn-lg btn-accent" type="button" data-ag-yes autofocus>{t('age.yes', { age })}</button>
+        <button class="btn btn-lg btn-ghost" type="button" data-ag-no>{t('age.no')}</button>
+      </div>
+      <p class="ag-fine">
+        By entering you accept our <a href={url(region, 'legal/terms-of-service')}>Terms</a> and <a href={url(region, 'legal/privacy-policy')}>Privacy Policy</a>.
+      </p>
+    </div>
+
+    <div data-ag-denied hidden>
+      <h2 class="ag-title" tabindex="-1">{t('age.denied', { age })}</h2>
+      <p class="ag-text">{t('age.deniedBody', { age })}</p>
+    </div>
+  </div>
+</dialog>
+
+<script is:inline define:vars={{ noticeId }}>
+  (() => {
+    const KEY = 'pbm.age.v2';
+    const DAYS = 30;
+    const dlg = document.getElementById('age-gate');
+    const verified = () => {
+      try {
+        const r = JSON.parse(localStorage.getItem(KEY));
+        return !!r && Date.now() < r.exp && (!noticeId || r.notice === noticeId);
+      } catch { return false; }
+    };
+    /* The legal pages stay readable: the pop-up itself links to them. */
+    if (!dlg.showModal || verified() || /\/legal(\/|$)/.test(location.pathname)) return;
+
+    let ok = false;
+    dlg.showModal();
+    dlg.addEventListener('cancel', (e) => e.preventDefault());
+    /* Browsers let a second Esc through regardless; put the question back. */
+    dlg.addEventListener('close', () => { if (!ok) dlg.showModal(); });
+
+    dlg.querySelector('[data-ag-yes]').addEventListener('click', () => {
+      ok = true;
+      try {
+        localStorage.setItem(KEY, JSON.stringify({ exp: Date.now() + DAYS * 864e5, notice: noticeId }));
+      } catch { /* private mode: asked again on the next page */ }
+      dlg.close();
+    });
+    dlg.querySelector('[data-ag-no]').addEventListener('click', () => {
+      dlg.querySelector('[data-ag-ask]').hidden = true;
+      const denied = dlg.querySelector('[data-ag-denied]');
+      denied.hidden = false;
+      denied.querySelector('h2').focus();
+    });
+  })();
+</script>
+
+<style is:global>
+  html:has(#age-gate[open]) { overflow: hidden; }
+</style>
+
+<style>
+  .ag {
+    width: min(540px, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    padding: 0;
+    border: 0;
+    border-radius: 28px;
+    background: #fff;
+    color: var(--ink);
+    overflow-y: auto;
+    box-shadow: 0 40px 100px rgba(16, 19, 25, .45);
+  }
+  .ag::backdrop {
+    background: rgba(16, 19, 25, .78);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+  .ag[open] { animation: ag-in .35s var(--ease-out); }
+  @keyframes ag-in { from { opacity: 0; transform: translateY(14px); } }
+
+  .ag-card { padding: clamp(1.5rem, 5vw, 2.5rem); text-align: center; }
+  .ag-brand { --brand-h: 46px; text-align: left; }
+  .ag-title { margin-top: 1.25rem; font-size: clamp(1.75rem, 6vw, 2.375rem); outline: none; }
+  .ag-text { margin: .625rem auto 0; max-width: 42ch; font-size: var(--t-sm); color: var(--ink-2); }
+
+  .ag-notice {
+    display: grid;
+    gap: .625rem;
+    margin-top: 1.25rem;
+    padding: 1.125rem 1.25rem;
+    border-radius: 18px;
+    background: var(--ember-50);
+    font-size: var(--t-base);
+    line-height: 1.5;
+    text-align: left;
+    color: var(--ember-950);
+  }
+
+  .ag-actions { display: grid; grid-template-columns: 1.3fr 1fr; gap: .625rem; margin-top: 1.25rem; }
+  .ag-fine { margin-top: 1rem; font-size: var(--t-2xs); color: var(--ink-3); }
+  .ag-fine a { text-decoration: underline; text-underline-offset: 2px; }
+  @media (max-width: 420px) { .ag-actions .btn { padding-inline: .75rem; } }
+</style>

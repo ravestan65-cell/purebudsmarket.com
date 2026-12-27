@@ -580,8 +580,8 @@
     gap: .625rem;
     padding: .875rem 1.25rem;
     border-radius: var(--r-xl);
-    background: var(--green-50, #e8f5e9);
-    color: var(--green-900, #1b5e20);
+    background: var(--ok-bg);
+    color: var(--ok);
     font-weight: 600;
     font-size: .9375rem;
     margin-bottom: 1rem;
@@ -689,7 +689,7 @@
     justify-content: space-between;
     gap: .625rem;
   }
-  .kpay-logo { height: 30px; width: auto; display: block; flex: none; border-radius: var(--r-full); }
+  .kpay-logo { height: 30px; width: auto; display: block; flex: none; border-radius: 6px; }
   .kpay .kopt-body { flex: 1; gap: .1875rem; }
   .kpay-l { font-size: var(--t-base); }
   .kpay-n { font-size: var(--t-xs); }
@@ -823,8 +823,6 @@
   .kaccept-k {
     font-size: var(--t-3xs);
     font-weight: 700;
-    letter-spacing: .14em;
-    text-transform: uppercase;
     color: var(--ink-3);
     margin-bottom: .5rem;
   }

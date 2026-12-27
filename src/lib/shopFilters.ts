@@ -12,6 +12,9 @@
 
 import { writable, derived, get } from 'svelte/store';
 
+/** Categories on the licensed menu; mirrors DISPENSARY_CATEGORIES in src/data/products.ts. */
+const MENU = new Set(['flower', 'prerolls', 'vapes', 'concentrates', 'edibles', 'wellness']);
+
 /** Compact product record served by /[region]/catalogue.json */
 export interface Row {
   s: string;   // slug
@@ -151,7 +154,8 @@ export const results = derived(
       case 'name': sorted.sort((a, b) => a.n.localeCompare(b.n)); break;
       case 'newest': sorted.sort((a, b) => Number(b.nw) - Number(a.nw) || b.w - a.w); break;
       case 'bestselling': sorted.sort((a, b) => b.rc - a.rc); break;
-      default: sorted.sort((a, b) => Number(b.ft) - Number(a.ft) || b.rc - a.rc || b.r - a.r);
+      // the licensed menu leads, matching the server-rendered first page
+      default: sorted.sort((a, b) => Number(MENU.has(b.c)) - Number(MENU.has(a.c)) || Number(b.ft) - Number(a.ft) || b.rc - a.rc || b.r - a.r);
     }
     return sorted;
   },

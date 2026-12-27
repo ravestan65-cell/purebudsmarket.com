@@ -257,7 +257,7 @@
   .scrim {
     position: fixed;
     inset: 0;
-    background: rgba(10, 15, 5, .42);
+    background: rgba(16, 19, 25, .42);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
     z-index: 90;
@@ -374,8 +374,6 @@
   .line-brand {
     font-size: var(--t-3xs);
     font-weight: 700;
-    letter-spacing: .14em;
-    text-transform: uppercase;
     color: var(--ink-3);
   }
   .line-name {

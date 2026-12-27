@@ -109,7 +109,7 @@
     position: fixed;
     inset: 0;
     z-index: 90;
-    background: rgba(10, 15, 5, .42);
+    background: rgba(16, 19, 25, .42);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
     animation: fr-fade .18s ease;

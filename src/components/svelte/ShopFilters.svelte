@@ -627,7 +627,7 @@
     }
     .fscrim {
       position: fixed; inset: 0;
-      background: rgba(10, 15, 5, .45);
+      background: rgba(16, 19, 25, .45);
       backdrop-filter: blur(3px);
       z-index: 120;
     }

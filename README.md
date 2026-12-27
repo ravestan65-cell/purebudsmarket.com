@@ -94,7 +94,6 @@ Nine Svelte components, hydrated only where used:
 
 | Island | Loads | Purpose |
 |---|---|---|
-| `AgeGate` | `load` | 21+ gate, 30-day remember, focus trap |
 | `CartDrawer` | `idle` | Drawer **+ delegated add-to-cart for the whole page** |
 | `SearchOverlay` | `idle` | ⌘K / `/` instant search over a per-region index |
 | `RegionSwitcher` | `idle` | Keeps you on the same page across markets |
@@ -182,48 +181,28 @@ anti-bot layer); nothing is mirrored into `public/images/products/`, and
 
 ---
 
+## Store notice and 21+ pop-up
+
+`src/config/notice.ts` holds today's opening message. It appears inside the 21+
+pop-up (`src/components/AgeGate.astro`) and in the bar above the header.
+
+- **Back to normal hours:** set `enabled: false` and redeploy.
+- **New message:** edit the text and change `id`. Visitors are remembered for 30
+  days after confirming their age; a new `id` shows them the pop-up again.
+
 ## Design system
 
-`src/styles/global.css` — design system v3, "Ember". No framework, no utility
-classes. Four ideas hold it together:
+`src/styles/global.css`, design system v5, "Deep Space". No framework.
 
-- **No radius.** Every surface is a rectangle — cards, buttons, inputs, tags,
-  drawers, avatars. The `--r-*` scale still exists so nothing has to be
-  rewritten, but every value is `0`. Structure comes from hairlines: product
-  grids (`.pgrid`, `.grid-hair`, `.blocks`) are 1px-gapped tiles on a
-  line-coloured background, so the grid itself draws the borders.
-- **One hot colour.** `--ember-*` (tangerine) is the brand and the only
-  saturated colour that appears at scale. `--cobalt-*` carries commerce —
-  prices, add-to-bag, links, in-stock — so money never reads as decoration.
-  `--lemon-*` is reserved for highlights: badges, the deals tile, the age mark.
-  Nothing on the site is green. The v2 names (`--leaf-*`, `--sun-*`,
-  `--grape-*`, `--brand-*`, `--accent-*`) survive as aliases onto the new hues.
-- **Density.** 14px body, 12–13px UI, tight section rhythm, five-up product
-  grids (`.pgrid`), two-line clamped card titles so rows align. Detail is the
-  aesthetic: every stated figure is set in mono like a data sheet.
-- **Type trio.** **Archivo** for display (wide, blunt, sits well in caps),
-  **Inter** for text, **IBM Plex Mono** for figures, labels and eyebrows. One
-  Google Fonts request, `display=swap`, only the weights in use.
-
-Also built in: strain colour-coding (`--indica-*` / `--sativa-*` / `--hybrid-*` /
-`--cbd-*`, plus the `.sw` square swatch) used identically on cards, PDP and
-filters; `.kv` key/value rows and `.stat-tile` for spec sheets; `.subnav` for
-sticky in-page anchors; WCAG AA on every text/background pair at its intended
-size; reduced-motion, print styles, focus-visible rings and a skip link.
-
-Two things worth knowing before editing:
-
-- **`.blocks` and `.grid-hair` are hairline meshes.** Children get no border of
-  their own; the 1px gap on a `--line` background draws it. A product card
-  placed outside such a grid needs `.pcard-bordered`.
-- **Overlays state their colours outright.** The cart drawer, search panel and
-  mobile menu paint over the page but are DOM descendants of whichever bar
-  opened them — including the dark utility bar. Any of them that inherits
-  `color` ends up with grey text on white.
-
-Product-card CSS lives in `global.css` rather than the component, because both
-the Astro card (`ProductCard.astro`) and the Svelte card (`PCard.svelte`) render
-it — Astro scopes component styles, which would break the client-rendered twin.
+- **Mint buys.** Mint `#86D3CB` with black text is add-to-bag; other buttons are
+  black. Orange is for reductions only, gold for stars only. The palette is
+  sampled from the RYTHM Brownie Scout packshot.
+- **Type.** Bricolage Grotesque for headlines and prices, Figtree for text.
+- **Token names are historical** (`--ember-*` is black into teal, `--lemon-*`
+  orange, `--cobalt-*` nebula blue) so every component rethemes from one file.
+- **Product card** styles live in `global.css` because `ProductCard.astro` and
+  `PCard.svelte` render the same DOM. The card is a size container: when narrow,
+  the "Add to Bag" pill becomes a round "+".
 
 ---
 
@@ -265,20 +244,9 @@ the headline figures use "up to".
 
 ## Logo
 
-v3 replaced the supplied green PNG artwork with a typeset wordmark: a solid
-ember square carrying the leaf/Rx glyph, and "EVER LEAF DISPENSARY" in Archivo 800
-with "Cannabis" in ember. It is CSS + inline SVG (`.brandmark`, `.brandmark-tile`,
-`.brandmark-word` in `global.css`), so it recolours with the theme, is crisp at
-any size and costs no request. Add `.brandmark-light` on dark surfaces; size it
-by height with `--brand-h`.
-
-Because Svelte islands cannot import an Astro component, the lockup is a small
-markup pattern repeated in `Header.astro`, `Footer.astro`, `MobileNav.svelte`
-and `AgeGate.svelte` — keep the four in step.
-
-The PNG files in `public/media/` (`logo*.png`) are still shipped: the social
-card, manifest icons and JSON-LD `logo` point at them. Regenerate them with
-`scripts/make-brand-assets.py` when new artwork exists.
+A typeset wordmark beside the house mark on a black tile: CSS and inline SVG
+(`.brandmark` in `global.css`), repeated in `Header.astro`, `Footer.astro`,
+`MobileNav.svelte` and `AgeGate.astro`.
 
 ## Icons and the social card
 
@@ -315,26 +283,6 @@ declaring them stops Facebook rejecting a first share as "too small".
 
 The card's URL is resolved to absolute in `Base.astro`; every scraper requires
 that, and a relative path silently produces no preview at all.
-
----
-
-## Hero video
-
-`public/media/hero.mp4` — 959 kB, 1024×576, silent, `+faststart`. Re-encode
-replacements the same way; the audio track is stripped because the hero is a
-muted loop and the AAC stream was a third of the file size:
-
-```bash
-ffmpeg -i source.mp4 -an -c:v libx264 -crf 26 -preset slow \
-  -pix_fmt yuv420p -movflags +faststart public/media/hero.mp4
-ffmpeg -ss 0.6 -i source.mp4 -frames:v 1 -q:v 4 public/media/hero-poster.jpg
-```
-
-The hero is a full-bleed 35/65 split: compact copy on dark green, video edge to
-edge. On mobile it flips — video first at its native 16:9 so the whole frame is
-visible rather than centre-cropped, then the copy, with the section filling
-`100svh`. A short inline script freezes the video on its poster frame when the
-visitor prefers reduced motion; there is no declarative way to stop autoplay.
 
 ---
 

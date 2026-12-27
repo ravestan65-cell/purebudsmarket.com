@@ -117,7 +117,7 @@
 
   .mscrim {
     position: fixed; inset: 0;
-    background: rgba(10, 15, 5, .42);
+    background: rgba(16, 19, 25, .42);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
     z-index: 170;
@@ -220,8 +220,6 @@
   .mcol {
     font-size: var(--t-3xs);
     font-weight: 700;
-    letter-spacing: .16em;
-    text-transform: uppercase;
     color: var(--ink-3);
     margin: .875rem 0 .25rem;
   }

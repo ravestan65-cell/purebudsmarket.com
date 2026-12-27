@@ -20,7 +20,7 @@ const steps = [
   { icon: 'flask', t: 'Check the certificate', b: 'Open the lab results tab on any product page. If the batch number on the certificate does not match the packaging you receive, contact us.' },
   { icon: 'cart', t: 'Add to cart', b: `Free shipping applies above ${formatLocal(region.freeShipping, region)}. Prices show in US dollars with tax already included — nothing is added at checkout.` },
   { icon: 'card', t: 'Pay securely', b: 'Cash App, Zelle, Chime or Apple Cash. We email the payment details after you order.' },
-  { icon: 'truck', t: 'Track your parcel', b: `Dispatched within one working day and delivered in ${region.delivery[0]}–${region.delivery[1]} working days, in plain odour-sealed packaging with no branding outside.` },
+  { icon: 'truck', t: 'Track your parcel', b: `${t('ship.standard')}: ${t('ship.standardNote').toLowerCase()}. ${t('ship.express')}: ${t('ship.expressNote').toLowerCase()}. Plain, odor-sealed packaging with no branding outside.` },
 ];
 
 const faqs = [
@@ -39,7 +39,7 @@ const payIcon: Record<string, string> = { btc: 'globe', bank: 'building', apple:
     </Fragment>
     <div slot="aside" class="hofacts">
       <div class="hofact"><span class="hofact-v">{steps.length}</span><span class="hofact-l">simple steps</span></div>
-      <div class="hofact"><span class="hofact-v">{region.delivery[0]}–{region.delivery[1]}d</span><span class="hofact-l">{t('product.deliveryEst')}</span></div>
+      <div class="hofact"><span class="hofact-v">30 min</span><span class="hofact-l">{t('ship.express')}</span></div>
     </div>
   </PageHero>
 
