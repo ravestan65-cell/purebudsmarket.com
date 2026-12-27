@@ -141,7 +141,8 @@
   --wrap: 1380px;
   --wrap-narrow: 760px;
   --gut: clamp(1rem, 3vw, 2.5rem);
-  --header-h: 124px;
+  --notice-h: 60px;
+  --header-h: calc(var(--notice-h) + 121px);
 
   /* ======================================================== 5. EFFECTS === */
 
@@ -969,7 +970,7 @@ table.data tbody tr:hover { background: var(--cream); }
 .hide-mobile { }
 .only-mobile { display: none; }
 @media (max-width: 900px) {
-  :root { --header-h: 62px; }
+  :root { --notice-h: 54px; --header-h: calc(var(--notice-h) + 62px); }
   .hide-mobile { display: none !important; }
   .only-mobile { display: initial; }
 }

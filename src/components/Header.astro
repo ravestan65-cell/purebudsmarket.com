@@ -2,14 +2,13 @@
 /**
  * Site header, white, three rows.
  *
- *   1. bar  (38px) — today's store notice (src/config/notice.ts), phone.
- *                    Scrolls away.
+ *   1. notice (60px) — today's store notice (src/config/notice.ts), phone.
+ *                    Always visible; there is no close button.
  *   2. mast (72px) — wordmark, wide search, account, wishlist, bag.
  *   3. nav  (48px) — Shop all, the licensed-menu categories, the grouped
  *                    shops, deals. Each opens a mega panel.
  *
- * Rows 2 and 3 pin: the header is sticky with a negative `top` equal to the
- * bar height. Only search, cart and the mobile drawer are hydrated.
+ * All three rows stay pinned while scrolling. Only search, cart and the mobile drawer are hydrated.
  */
 import type { Region } from '../config/regions';
 import { url } from '../config/regions';
@@ -55,10 +54,7 @@ const regionInfo = {
   deliveryMin: region.delivery[0], deliveryMax: region.delivery[1],
 };
 
-const barText = STORE_NOTICE.enabled
-  ? STORE_NOTICE.bar
-  : t('announce.freeShip', { amount: formatLocal(region.freeShipping, region) });
-const barShort = STORE_NOTICE.enabled ? STORE_NOTICE.barShort : barText;
+const freeShip = t('announce.freeShip', { amount: formatLocal(region.freeShipping, region) });
 
 const popularSearches = ['indica', 'live resin', 'gummies', 'cartridge', 'pre-roll', 'CBD'];
 
@@ -67,16 +63,30 @@ const [shopItem, ...restNav] = nav;
 ---
 
 <header class="hdr">
-  <!-- 1. bar -->
-  <div class="bar">
-    <div class="wrap bar-inner">
-      <span class="bar-age">{region.minAge}+ only</span>
-      <p class="bar-text"><Icon name="truck" size={17} /> <span class="hide-mobile">{barText}</span><span class="only-mobile">{barShort}</span></p>
-      <a class="bar-call" href={`tel:${SUPPORT_PHONE_TEL}`} aria-label={`Call ${SUPPORT_PHONE}`}>
-        <Icon name="phone" size={15} /> <span>{SUPPORT_PHONE}</span>
+  <!-- 1. notice -->
+  <aside class="notice-bar" aria-label="Store notice">
+    <div class="wrap nb-inner">
+      <span class="nb-age">{region.minAge}+ only</span>
+      <div class="nb-msg">
+        <span class="nb-ico"><Icon name="truck" size={18} /></span>
+        <p class="nb-copy">
+          {STORE_NOTICE.enabled ? (
+            <>
+              <strong>{STORE_NOTICE.title}</strong>
+              <span class="hide-mobile">{STORE_NOTICE.text}</span>
+              <span class="only-mobile nb-short">{STORE_NOTICE.textShort}</span>
+            </>
+          ) : <strong>{freeShip}</strong>}
+        </p>
+        {STORE_NOTICE.enabled && (
+          <span class="nb-badge"><Icon name="clock" size={16} /> {STORE_NOTICE.badge}</span>
+        )}
+      </div>
+      <a class="nb-call" href={`tel:${SUPPORT_PHONE_TEL}`} aria-label={`Call ${SUPPORT_PHONE}`}>
+        <Icon name="phone" size={16} /> <span>{SUPPORT_PHONE}</span>
       </a>
     </div>
-  </div>
+  </aside>
 
   <!-- 2. mast -->
   <div class="mast">
@@ -180,23 +190,25 @@ const [shopItem, ...restNav] = nav;
 
 <style>
   .hdr {
-    --bar-h: 38px;
     position: sticky;
-    top: calc(-1 * var(--bar-h));
+    top: 0;
     z-index: 80;
     background: #fff;
     border-bottom: 1px solid var(--line-2);
   }
 
-  /* ---- 1. bar ---- */
-  .bar { background: var(--ember-900); color: #fff; font-size: var(--t-sm); font-weight: 500; }
-  .bar-inner { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; height: var(--bar-h); }
-  .bar-text { display: flex; align-items: center; gap: .5rem; min-width: 0; font-weight: 600; }
-  .bar-text span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .bar-text :global(svg) { color: var(--lime); }
-  .bar-text :global(svg), .bar-call :global(svg) { flex: none; }
-  .bar-call { justify-self: end; display: inline-flex; align-items: center; gap: .375rem; white-space: nowrap; }
-  .bar-call:hover { color: var(--lime); }
+  /* ---- 1. notice (height: --notice-h in global.css) ---- */
+  .notice-bar { background: var(--lime); color: var(--lime-ink); font-size: var(--t-sm); line-height: 1.35; }
+  .nb-inner { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1.25rem; height: var(--notice-h); }
+  .nb-age { justify-self: start; padding: .25rem .625rem; border-radius: var(--r-full); box-shadow: inset 0 0 0 1.5px var(--lime-ink); font-size: var(--t-xs); font-weight: 600; white-space: nowrap; }
+  .nb-msg { display: flex; align-items: center; gap: .75rem; min-width: 0; }
+  .nb-ico { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--lime-ink); color: var(--lime); }
+  .nb-copy { min-width: 0; }
+  .nb-copy strong { display: block; font-weight: 700; }
+  .nb-badge { flex: none; display: inline-flex; align-items: center; gap: .375rem; height: 36px; margin-left: .5rem; padding-inline: .75rem 1rem; border-radius: var(--r-full); background: var(--lime-ink); color: #fff; font-size: var(--t-base); font-weight: 700; white-space: nowrap; }
+  .nb-badge :global(svg) { flex: none; color: var(--lime); }
+  .nb-call { justify-self: end; display: inline-flex; align-items: center; gap: .375rem; font-weight: 600; white-space: nowrap; }
+  .nb-call:hover { text-decoration: underline; }
 
   /* ---- 2. mast ---- */
   .mast-inner { display: flex; align-items: center; gap: clamp(1rem, 3vw, 3rem); height: 72px; }
@@ -289,14 +301,21 @@ const [shopItem, ...restNav] = nav;
   @media (max-width: 1160px) {
     .mega-promo { display: none; }
     .mega-panel { grid-template-columns: 1fr; }
+    .nb-ico, .nb-call span { display: none; }
   }
 
   /* ---- mobile ---- */
   @media (max-width: 900px) {
-    .bar-inner { grid-template-columns: minmax(0, 1fr) auto; }
-    .bar-age, .bar-call span { display: none; }
-    .bar-text { font-size: var(--t-xs); }
-    .bar-call { width: 32px; height: 100%; justify-content: center; }
+    .nb-inner { grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; }
+    .nb-age { display: none; }
+    /* lead on the first line; badge, then the detail, on the second */
+    .nb-msg { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .1875rem .5rem; }
+    .nb-copy { display: contents; }
+    .nb-copy strong { grid-column: 1 / -1; line-height: 1.2; }
+    .nb-badge { grid-area: 2 / 1; height: 24px; margin: 0; padding-inline: .5rem .625rem; gap: .25rem; font-size: var(--t-xs); }
+    .nb-short { grid-area: 2 / 2; font-size: var(--t-xs); white-space: nowrap; }
+    .nb-copy strong { font-size: var(--t-sm); }
+    .nb-call { width: 40px; height: 40px; justify-content: center; }
     .mast-inner { height: 62px; gap: .25rem; }
     .mast-brand { --brand-h: 38px; }
     .mast-burger { display: flex; }
@@ -308,4 +327,5 @@ const [shopItem, ...restNav] = nav;
     .act-cart :global(.cartlink-ico) { padding-inline: .875rem; }
     .act-cart :global(.cartlink-total) { display: none; }
   }
+  @media (max-width: 419px) { .nb-short { display: none !important; } }
 </style>

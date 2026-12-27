@@ -67,7 +67,9 @@ const noticeId = STORE_NOTICE.enabled ? STORE_NOTICE.id : '';
       } catch { return false; }
     };
     /* The legal pages stay readable: the pop-up itself links to them. */
-    if (!dlg.showModal || verified() || /\/legal(\/|$)/.test(location.pathname)) return;
+    /* Adding ?show-age to any address asks again, for checking the pop-up. */
+    const force = new URLSearchParams(location.search).has('show-age');
+    if (!dlg.showModal || (verified() && !force) || /\/legal(\/|$)/.test(location.pathname)) return;
 
     let ok = false;
     dlg.showModal();

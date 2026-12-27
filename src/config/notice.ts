@@ -1,8 +1,8 @@
 /**
  * Store notice — today's opening message.
  *
- * Shown in two places: inside the 21+ pop-up, and as the bar across the top of
- * every page.
+ * Shown in two places: in full inside the 21+ pop-up, and summarised in the
+ * notice bar that stays pinned to the top of every page.
  *
  *   - Back to normal hours?  Set `enabled` to false and redeploy. The pop-up
  *     goes back to asking age only and the bar shows the standard store line.
@@ -13,10 +13,12 @@
 export const STORE_NOTICE = {
   enabled: true,
   id: '2026-12-27-delivery-only',
-  /** The top bar. Keep it to one short line. */
-  bar: 'Open today for delivery only. Orders arrive in 10 to 20 minutes.',
-  /** The same line for phones. About 40 characters fit. */
-  barShort: 'Delivery only today, 10 to 20 minutes',
+  /** The notice bar: a bold lead, one line of detail, and the badge. */
+  title: 'Open today for delivery only',
+  text: 'Order online and enter your delivery location. Walk-ins welcome next week.',
+  badge: 'Arrives in 10 to 20 minutes',
+  /** The detail for phones, beside the badge. About 20 characters fit. */
+  textShort: 'Walk-ins next week',
   /** The pop-up, one entry per paragraph. */
   paragraphs: [
     'Dear client, we’re open today, but for delivery only. We’re not accepting walk-in customers today, but you’re welcome to visit us Next Week.',
